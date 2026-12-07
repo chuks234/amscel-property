@@ -1,666 +1,181 @@
 {% extends "base.html" %}
-
+{% load static %}
 {% block title %}AMSCEL PROPERTY LIMITED | Abuja Real Estate{% endblock %}
-
 {% block content %}
-
-<section class="hero">
-
-
-<div class="hero-inner">
-
-    <h1>Find Your Perfect Property</h1>
-
-    <p>
-        Discover quality land and property opportunities
-        in Abuja, Nigeria with AMSCEL PROPERTY LIMITED.
-    </p>
-
-    <div class="hero-buttons">
-
-        <a href="/land/" class="btn btn-primary">
-            Explore Available Land Locations
-        </a>
-
-        <a href="/houses/" class="btn btn-secondary">
-            Apartments
-        </a>
-
-    </div>
-
-</div>
-
-
-</section>
-
-<!-- FEATURED PROPERTY OPPORTUNITIES -->
-
-<section class="section">
-
-
-<div class="section-inner">
-
-    <div class="section-title">
-
-        <h2>FEATURED PROPERTY OPPORTUNITIES</h2>
-
-        <p>
-            Explore our latest available property opportunities.
-        </p>
-
-    </div>
-
-
-    <div class="featured-slider-wrapper">
-
-        <button
-            type="button"
-            class="featured-slider-button featured-slider-prev"
-            aria-label="Previous property"
-        >
-            &#10094;
-        </button>
-
-
-        <div class="featured-slider">
-
-            {% for property in properties %}
-
-            <article class="property-card featured-slide">
-
-                {% for image in property.images.all %}
-
-                    {% if forloop.first %}
-
-                    <img
-                        src="{{ image.image.url }}"
-                        class="property-image"
-                        alt="{{ property.title }}"
-                    >
-
-                    {% endif %}
-
-                {% empty %}
-
-                    <div class="no-image">
-                        No property image
-                    </div>
-
-                {% endfor %}
-
-
-                <div class="property-content">
-
-                    <h3>{{ property.title }}</h3>
-
-                    <p class="property-location">
-                        {{ property.location }}
-                    </p>
-
-                    <p class="property-price">
-                        ₦{{ property.price|floatformat:0 }}
-                    </p>
-
-                    <p class="property-type">
-                        {{ property.get_property_type_display }}
-                    </p>
-
-                    <a
-                        href="{% url 'property_detail' property.pk %}"
-                        class="btn btn-primary"
-                    >
-                        View Property
-                    </a>
-
-                </div>
-
-            </article>
-
-            {% empty %}
-
-            <p>
-                No featured properties are available at the moment.
-            </p>
-
-            {% endfor %}
-
-        </div>
-
-
-        <button
-            type="button"
-            class="featured-slider-button featured-slider-next"
-            aria-label="Next property"
-        >
-            &#10095;
-        </button>
-
-    </div>
-
-</div>
-
-
-</section>
-
-<!-- DYNAMIC PROPERTY STATISTICS -->
-
-<section class="section property-statistics-section">
-
-
-<div class="section-inner">
-
-    <div class="section-title">
-
-        <h2>AMSCEL PROPERTY AT A GLANCE</h2>
-
-        <p>
-            Our current property and client statistics.
-        </p>
-
-    </div>
-
-
-    <div class="property-statistics-grid">
-
-
-        <div class="stat-box">
-
-            <div class="stat-number">
-                {{ available_properties }}
-            </div>
-
-            <div class="stat-label">
-                Available Properties
-            </div>
-
-        </div>
-
-
-        <div class="stat-box">
-
-            <div class="stat-number">
-                {{ available_land }}
-            </div>
-
-            <div class="stat-label">
-                Land Opportunities
-            </div>
-
-        </div>
-
-
-        <div class="stat-box">
-
-            <div class="stat-number">
-                {{ available_houses }}
-            </div>
-
-            <div class="stat-label">
-                Houses Available
-            </div>
-
-        </div>
-
-
-        <div class="stat-box">
-
-            <div class="stat-number">
-                {{ active_clients }}
-            </div>
-
-            <div class="stat-label">
-                Active Clients
-            </div>
-
-        </div>
-
-
-    </div>
-
-</div>
-
-
-</section>
-
-<!-- WHY CHOOSE AMSCEL -->
-
-<section class="section">
-
-
-<div class="section-inner">
-
-    <div class="section-title">
-
-        <h2>Why Choose AMSCEL?</h2>
-
-        <p>
-            Professional support from property search
-            to inspection.
-        </p>
-
-    </div>
-
-
-    <div class="property-grid">
-
-        <div class="detail-box">
-
-            <h3>Quality Properties</h3>
-
-            <p>
-                Discover property opportunities
-                in strategic locations.
-            </p>
-
-        </div>
-
-
-        <div class="detail-box">
-
-            <h3>Property Inspection</h3>
-
-            <p>
-                Schedule an inspection before
-                making your decision.
-            </p>
-
-        </div>
-
-
-        <div class="detail-box">
-
-            <h3>Professional Support</h3>
-
-            <p>
-                Our team is available to assist
-                you with your property enquiry.
-            </p>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-</section>
-
-<!-- CLIENT REVIEWS -->
-
-<section class="section">
-
-<div class="section-inner">
-
-    <div class="section-title">
-
-        <h2>What Our Clients Say</h2>
-
-        <p>
-            Hear from clients who have experienced
-            AMSCEL PROPERTY LIMITED.
-        </p>
-
-    </div>
-
-</div>
-
-
-</section>
-
-<!-- LEADERSHIP -->
-
-<section class="section leadership-section">
-
-<div class="section-inner">
-
-    <div class="section-title">
-
-        <h2>OUR LEADERSHIP TEAM</h2>
-
-        <p>
-            Meet the dedicated professionals leading
-            AMSCEL PROPERTY LIMITED.
-        </p>
-
-    </div>
-
-
-    <div class="leadership-grid">
-
-        {% for person in leadership %}
-
-        <div class="leadership-card">
-
-            {% if person.photo %}
-
-            <img
-                src="{{ person.photo.url }}"
-                alt="{{ person.name }}"
-                class="leadership-photo"
-            >
-
-            {% endif %}
-
-
-            <div class="leadership-content">
-
-                <h3>{{ person.name }}</h3>
-
-                <p class="leadership-position">
-                    {{ person.position }}
-                </p>
-
-                <p>
-                    <strong>Phone:</strong>
-                    <a href="tel:{{ person.phone }}">
-                        {{ person.phone }}
-                    </a>
-                </p>
-
-                <p>
-                    <strong>Email:</strong>
-                    <a href="mailto:{{ person.email }}">
-                        {{ person.email }}
-                    </a>
-                </p>
-
-            </div>
-
-        </div>
-
-        {% empty %}
-
-        <p>
-            Our leadership team information will be
-            available soon.
-        </p>
-
-        {% endfor %}
-
-    </div>
-
-</div>
-
-
-</section>
-
-<!-- FEATURED PROPERTY SLIDER + STATISTICS STYLES -->
-
 <style>
-
-/* FEATURED PROPERTY SLIDER */
-
-.featured-slider-wrapper {
-    position: relative;
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-}
-
-.featured-slider {
-    width: 100%;
-    overflow: hidden;
-    display: flex;
-    scroll-behavior: smooth;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-}
-
-.featured-slider::-webkit-scrollbar {
-    display: none;
-}
-
-.featured-slide {
-    flex: 0 0 100%;
-    width: 100%;
-    min-width: 100%;
-    scroll-snap-align: start;
-    box-sizing: border-box;
-}
-
-.featured-slider .property-card {
-    width: 100%;
-    max-width: 100%;
-}
-
-.featured-slider-button {
-    flex: 0 0 auto;
-    border: none;
-    background: #111;
-    color: white;
-    width: 45px;
-    height: 45px;
-    min-width: 45px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 22px;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.featured-slider-button:hover {
-    opacity: 0.8;
-}
-
-.property-type {
-    font-weight: 600;
-    margin-bottom: 15px;
-}
-
-
-/* PROPERTY STATISTICS */
-
-.property-statistics-section {
-    background: #111;
-}
-
-.property-statistics-section .section-title h2,
-.property-statistics-section .section-title p {
-    color: white;
-}
-
-.property-statistics-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-}
-
-.stat-box {
-    background: white;
-    padding: 30px 20px;
-    text-align: center;
-    border-radius: 10px;
-}
-
-.stat-number {
-    font-size: 40px;
-    font-weight: 700;
-    margin-bottom: 8px;
-    color: #000000;
-}
-
-.stat-label {
-    font-size: 16px;
-    font-weight: 600;
-    color: #000000;
-}
-
-
-/* TABLET */
-
-@media (max-width: 900px) {
-
-    .property-statistics-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-}
-
-
-/* MOBILE */
-
-@media (max-width: 600px) {
-
-    .featured-slider-wrapper {
-        gap: 8px;
-    }
-
-    .featured-slider-button {
-        width: 38px;
-        height: 38px;
-        min-width: 38px;
-        font-size: 18px;
-    }
-
-    .property-statistics-grid {
-        grid-template-columns: 1fr;
-    }
-
-}
-
+.ah { --navy:#10233f; --gold:#d4af37; --ivory:#f8f7f4; background:var(--ivory); color:#1f2937; line-height:1.65; }
+.ah * { box-sizing:border-box; }
+.ah .ah-wrap { width:min(1200px,92%); margin:0 auto; }
+.ah .ah-section { padding:64px 0; }
+.ah h1,.ah h2,.ah h3 { color:var(--navy); line-height:1.2; margin:0 0 14px; }
+.ah h1 { font-size:clamp(32px,4vw,54px); }
+.ah h2 { font-size:clamp(25px,3vw,36px); }
+.ah p { margin:0 0 16px; }
+.ah .ah-kicker { color:#806019; font-size:13px; font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+.ah .ah-hero { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
+.ah .ah-media { width:100%; aspect-ratio:4/3; object-fit:contain; display:block; background:#e8e5df; border-radius:12px; }
+.ah .ah-placeholder { display:grid; place-items:center; min-height:180px; padding:24px; text-align:center; background:#e8e5df; color:var(--navy); border-radius:12px; }
+.ah .ah-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+.ah a.ah-button { display:inline-block; padding:12px 20px; border:1px solid var(--navy); border-radius:7px; background:var(--navy); color:#fff; text-decoration:none; font-weight:700; text-align:center; }
+.ah a.ah-button:hover { background:var(--gold); color:var(--navy); border-color:var(--gold); }
+.ah a.ah-outline { background:transparent; color:var(--navy); }
+.ah a:focus-visible,.ah video:focus-visible { outline:3px solid #a17c16; outline-offset:4px; }
+.ah .ah-dark { background:var(--navy); color:#fff; }
+.ah .ah-dark h2,.ah .ah-dark p { color:#fff; }
+.ah .ah-dark a.ah-button { background:var(--gold); color:var(--navy); }
+.ah .ah-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; text-align:center; }
+.ah .ah-stat strong { display:block; color:var(--gold); font-size:clamp(28px,4vw,42px); }
+.ah .ah-heading { text-align:center; margin-bottom:30px; }
+.ah .ah-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:24px; }
+.ah .ah-card { min-width:0; background:#fff; border:1px solid #e5e7eb; border-radius:12px; overflow:hidden; box-shadow:0 5px 18px rgba(16,35,63,.06); display:flex; flex-direction:column; }
+.ah .ah-card-body { padding:22px; flex:1; overflow-wrap:anywhere; }
+.ah .ah-card .ah-media { border-radius:0; }
+.ah .ah-price { color:var(--navy); font-size:22px; font-weight:700; }
+.ah .ah-white { background:#fff; }
+.ah .ah-feature { padding:24px; border:1px solid #e5e7eb; border-top:3px solid var(--gold); border-radius:10px; background:var(--ivory); }
+.ah .ah-center { text-align:center; }
+.ah .ah-center .ah-actions { justify-content:center; }
+.ah .ah-person { width:120px; height:150px; object-fit:cover; object-position:center 25%; background:#e8e5df; display:block; margin:24px auto 0; border-radius:6px; }
+.ah .ah-card-body a:not(.ah-button) { color:var(--navy); text-decoration:underline; }
+.ah .ah-empty { grid-column:1/-1; text-align:center; padding:20px; }
+@media(max-width:900px) { .ah .ah-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .ah .ah-hero { gap:24px; } }
+@media(max-width:640px) { .ah .ah-hero,.ah .ah-grid { grid-template-columns:1fr; } .ah .ah-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .ah .ah-section { padding:38px 0; } }
+ .ah .ah-property-slider { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:0; }
+.ah .ah-property-slider > .ah-card { flex:0 0 100%; scroll-snap-align:start; }
+.ah .ah-property-slider { max-width:780px; margin:0 auto; }
+.ah .ah-property-slider .ah-media, .ah .ah-property-slider .ah-placeholder { width:100%; height:clamp(180px,35vw,320px); aspect-ratio:auto; object-fit:contain; }
+.ah .ah-hero .ah-media { max-height:320px; }
+/* Compact, consistent leadership profiles */
+.ah .ah-leaders { grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),250px)); justify-content:center; align-items:stretch; gap:16px; }
+.ah .ah-leaders .ah-card { align-items:center; padding:16px 12px; }
+.ah .ah-leaders .ah-person { width:140px !important; height:175px !important; min-width:140px; max-width:140px; min-height:175px; max-height:175px; flex:0 0 175px; object-fit:cover; object-position:center 25%; margin:0 auto 8px; border-radius:3px; }
+.ah .ah-leaders .ah-card-body { width:100%; padding:0; text-align:center; display:flex; flex-direction:column; line-height:1; }
+.ah .ah-leaders h3 { font-size:16px; line-height:1; margin:0 0 4px; }
+.ah .ah-leaders .ah-kicker { font-size:12px; line-height:1; letter-spacing:0; min-height:0; margin:0 0 6px; text-transform:none; }
+.ah .ah-leaders .ah-contact { margin:0; padding:0; border:0; text-align:center; }
+.ah .ah-leaders .ah-contact p { display:block; margin:0 0 3px; padding:0; font-size:12px; line-height:1; }
+.ah .ah-leaders .ah-contact a { display:inline; margin:0; padding:0; line-height:1; overflow-wrap:anywhere; }
+.ah .ah-person-placeholder { display:grid; place-items:center; text-align:center; font-size:11px; }
+.ah .ah-property-slider .ah-empty { flex:0 0 100%; }
+.ah .ah-slider-controls:not([hidden]) { display:flex; justify-content:center; gap:12px; margin-bottom:16px; }
+.ah .ah-slider-controls button { background:#10233f; color:white; border:0; border-radius:6px; padding:10px 16px; cursor:pointer; }
 </style>
-
-<!-- FEATURED PROPERTY SLIDER SCRIPT -->
-
+<div class="ah">
+<section class="ah-section">
+ <div class="ah-wrap ah-hero">
+  <div>
+   <p class="ah-kicker">Welcome to AMSCEL Property Limited</p>
+   <h1>Building Dreams. Creating Wealth. Securing Your Future.</h1>
+   <p>Discover quality land and property opportunities in Abuja, Nigeria, with professional support from property search to inspection.</p>
+   <div class="ah-actions">
+    <a class="ah-button" href="/land/">Explore Available Land</a>
+    <a class="ah-button ah-outline" href="/houses/">Apartments</a>
+    <a class="ah-button ah-outline" href="{% url 'book_inspection' %}">Book an Inspection</a>
+   </div>
+  </div>
+  <div class="ah-hero-media">
+   <img class="ah-media" src="{% static 'images/image.png' %}" alt="Modern residential house">
+  </div>
+ </div>
+</section>
+<section class="ah-section ah-dark">
+ <div class="ah-wrap">
+  <div class="ah-heading"><h2>AMSCEL Property at a Glance</h2><p>Our current property and client statistics.</p></div>
+  <div class="ah-stats">
+   <div class="ah-stat"><strong>{{ available_properties }}</strong>Available Properties</div>
+   <div class="ah-stat"><strong>{{ available_land }}</strong>Land Opportunities</div>
+   <div class="ah-stat"><strong>{{ available_houses }}</strong>Houses Available</div>
+   <div class="ah-stat"><strong>{{ active_clients }}</strong>Our Clients</div>
+  </div>
+ </div>
+</section>
+<section class="ah-section" id="featured-properties">
+ <div class="ah-wrap">
+  <div class="ah-heading"><p class="ah-kicker">Find your next property</p><h2>Featured Property Opportunities</h2><p>Explore our latest available property opportunities.</p></div>
+  <div class="ah-slider-controls" hidden>
+   <button type="button" data-prev aria-label="Previous property">&#10094;</button>
+   <button type="button" data-pause>Pause slideshow</button>
+   <button type="button" data-next aria-label="Next property">&#10095;</button>
+  </div>
+  <div class="ah-property-slider" tabindex="0" aria-label="Featured properties">
+   {% for property in properties %}
+   <article class="ah-card">
+    {% with photo=property.images.first %}
+     {% if photo.image %}<img class="ah-media" src="{{ photo.image.url }}" alt="{{ property.title }}" loading="lazy">
+     {% else %}
+      {% with clip=property.videos.first %}
+       {% if clip.video %}<video class="ah-media" controls playsinline preload="none" src="{{ clip.video.url }}"></video>
+       {% else %}<div class="ah-placeholder">No property image available</div>{% endif %}
+      {% endwith %}
+     {% endif %}
+    {% endwith %}
+    <div class="ah-card-body">
+     <p class="ah-kicker">{{ property.get_property_type_display }}</p>
+     <h3>{{ property.title }}</h3><p>{{ property.location }}</p>
+     <p class="ah-price">₦{{ property.price|floatformat:"2g" }}</p>
+     {% if property.plot_size %}<p>{{ property.plot_size }}</p>{% endif %}
+     {% if property.videos.exists %}<p>Property videos available on the details page.</p>{% endif %}
+     <a class="ah-button" href="{% url 'property_detail' property.pk %}">View Property Details</a>
+    </div>
+   </article>
+   {% empty %}<p class="ah-empty">No featured properties are available at the moment.</p>{% endfor %}
+  </div>
+ </div>
+</section>
+<section class="ah-section ah-white">
+ <div class="ah-wrap">
+  <div class="ah-heading"><h2>Why Choose AMSCEL?</h2><p>Professional support throughout your property journey.</p></div>
+  <div class="ah-grid">
+   <article class="ah-feature"><h3>Quality Properties</h3><p>Discover property opportunities in strategic locations.</p></article>
+   <article class="ah-feature"><h3>Property Inspection</h3><p>Schedule an inspection before making your decision.</p></article>
+   <article class="ah-feature"><h3>Professional Support</h3><p>Our team is available to assist with your property enquiry.</p></article>
+  </div>
+ </div>
+</section>
+<section class="ah-section ah-dark ah-center">
+ <div class="ah-wrap"><h2>Your Future Starts Here</h2><p>Explore real estate investment opportunities and take the next step towards property ownership.</p><a class="ah-button" href="/investment/">Explore Investment Opportunities</a></div>
+</section>
+<section class="ah-section">
+ <div class="ah-wrap">
+  <div class="ah-heading"><h2>Our Leadership Team</h2><p>Meet the dedicated professionals leading AMSCEL Property Limited.</p></div>
+  <div class="ah-grid ah-leaders">
+   {% for person in leadership %}
+   <article class="ah-card">
+    {% if person.photo %}<img class="ah-person" src="{{ person.photo.url }}" alt="{{ person.name }}" loading="lazy">{% else %}<div class="ah-person ah-person-placeholder">Photo unavailable</div>{% endif %}
+    <div class="ah-card-body"><h3>{{ person.name }}</h3><p class="ah-kicker">{{ person.position }}</p><div class="ah-contact"><p><strong>Phone:</strong> {% if person.phone %}<a href="tel:{{ person.phone }}">{{ person.phone }}</a>{% else %}<span>—</span>{% endif %}</p><p><strong>Email:</strong> {% if person.email %}<a href="mailto:{{ person.email }}">{{ person.email }}</a>{% else %}<span>—</span>{% endif %}</p></div></div>
+   </article>
+   {% empty %}<p class="ah-empty">Our leadership team information will be available soon.</p>{% endfor %}
+  </div>
+ </div>
+</section>
+<section class="ah-section ah-white ah-center">
+ <div class="ah-wrap"><h2>What Our Clients Say</h2><p>Hear from clients who have experienced AMSCEL Property Limited.</p><div class="ah-actions"><a class="ah-button" href="{% url 'company_reviews' %}">View Client Reviews</a><a class="ah-button ah-outline" href="{% url 'rate_amscel' %}">Rate AMSCEL</a></div></div>
+</section>
+</div>
 <script>
-
-document.addEventListener("DOMContentLoaded", function () {
-
-    const slider = document.querySelector(".featured-slider");
-
-    const previousButton = document.querySelector(
-        ".featured-slider-prev"
-    );
-
-    const nextButton = document.querySelector(
-        ".featured-slider-next"
-    );
-
-    const slides = document.querySelectorAll(
-        ".featured-slide"
-    );
-
-
-    if (
-        !slider ||
-        !previousButton ||
-        !nextButton ||
-        slides.length === 0
-    ) {
-        return;
-    }
-
-
-    let currentSlide = 0;
-
-
-    function showSlide(index) {
-
-        if (index < 0) {
-            index = slides.length - 1;
-        }
-
-        if (index >= slides.length) {
-            index = 0;
-        }
-
-        currentSlide = index;
-
-
-        slider.scrollTo({
-            left: slider.clientWidth * currentSlide,
-            behavior: "smooth"
-        });
-
-    }
-
-
-    /* PREVIOUS BUTTON */
-
-    previousButton.addEventListener(
-        "click",
-        function () {
-
-            showSlide(currentSlide - 1);
-
-        }
-    );
-
-
-    /* NEXT BUTTON */
-
-    nextButton.addEventListener(
-        "click",
-        function () {
-
-            showSlide(currentSlide + 1);
-
-        }
-    );
-
-
-    /* AUTOMATIC SLIDE */
-
-    let autoSlide = setInterval(
-        function () {
-
-            showSlide(currentSlide + 1);
-
-        },
-        5000
-    );
-
-
-    /* STOP AUTO SLIDE WHEN MOUSE IS OVER SLIDER */
-
-    slider.addEventListener(
-        "mouseenter",
-        function () {
-
-            clearInterval(autoSlide);
-
-        }
-    );
-
-
-    /* START AUTO SLIDE AGAIN */
-
-    slider.addEventListener(
-        "mouseleave",
-        function () {
-
-            autoSlide = setInterval(
-                function () {
-
-                    showSlide(currentSlide + 1);
-
-                },
-                5000
-            );
-
-        }
-    );
-
-
-    /* KEEP CURRENT SLIDE AFTER WINDOW RESIZE */
-
-    window.addEventListener(
-        "resize",
-        function () {
-
-            slider.scrollTo({
-                left: slider.clientWidth * currentSlide,
-                behavior: "auto"
-            });
-
-        }
-    );
-
-});
-
+(function () {
+ const section = document.getElementById('featured-properties');
+ const track = section.querySelector('.ah-property-slider');
+ const slides = Array.from(track.querySelectorAll('.ah-card'));
+ if (slides.length < 2) return;
+ const controls = section.querySelector('.ah-slider-controls');
+ const pause = controls.querySelector('[data-pause]');
+ controls.hidden = false;
+ let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ function update() { pause.textContent = paused ? 'Play slideshow' : 'Pause slideshow'; }
+ function move(delta) {
+   const origin = slides[0].offsetLeft;
+   const current = slides.reduce((best, slide, i) => Math.abs(slide.offsetLeft - origin - track.scrollLeft) < Math.abs(slides[best].offsetLeft - origin - track.scrollLeft) ? i : best, 0);
+   const next = (current + delta + slides.length) % slides.length;
+   track.scrollTo({left: slides[next].offsetLeft - origin, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
+ }
+ controls.querySelector('[data-prev]').addEventListener('click', () => move(-1));
+ controls.querySelector('[data-next]').addEventListener('click', () => move(1));
+ pause.addEventListener('click', () => { paused = !paused; update(); });
+ update();
+ setInterval(() => {
+   if (!paused && !document.hidden && !track.contains(document.activeElement) && !Array.from(track.querySelectorAll('video')).some(v => !v.paused && !v.ended)) move(1);
+ }, 5000);
+})();
 </script>
-
 {% endblock %}

@@ -10,8 +10,8 @@
   
   body {
   font-family: Arial, Helvetica, sans-serif;
-  background: #f5f6f8;
-  color: #222;
+  background: #F8F7F4;
+  color: #1F2937;
   overflow-x: hidden;
   }
   
@@ -86,7 +86,7 @@
   
   .admin-link {
   display: inline-block;
-  background: #18202b;
+  background: #10233F;
   color: #ffffff;
   text-decoration: none;
   padding: 11px 18px;
@@ -97,7 +97,7 @@
   }
   
   .admin-link:hover {
-  background: #2d3744;
+  background: #243E60;
   }
   
   /* CLIENT REVIEW LINKS */
@@ -197,12 +197,12 @@
   }
   
   .btn-primary {
-  background: #18202b;
+  background: #10233F;
   color: #ffffff;
   }
   
   .btn-primary:hover {
-  background: #2d3744;
+  background: #243E60;
   }
   
   .btn-secondary {
@@ -441,7 +441,7 @@
   ========================= */
   
   .site-footer {
-  background: #18202b;
+  background: #10233F;
   color: #ffffff;
   margin-top: 60px;
   }
@@ -618,171 +618,13 @@
   
   }
   
-  /* =========================
-   MAIN BODY IMAGE BACKGROUND
-   ========================= */
-
-main {
-    background-image: url("/static/images/image.png");
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    background-repeat: no-repeat;
-    color: #ffffff;
-}
-
-
-/* REMOVE WHITE BACKGROUNDS FROM MAIN CONTENT */
-
-.hero,
-.section,
-.page-header,
-.property-card,
-.detail-box,
-.form-container,
-.review-form-card,
-.office-card {
-    background: transparent;
-}
-
-
-/* BODY TEXT */
-
-main h1,
-main h2,
-main h3,
-main h4,
-main h5,
-main h6,
-main p,
-main label,
-main small,
-main li,
-main span {
-    color: #ffffff;
-}
-
-
-/* HERO TEXT */
-
-.hero p {
-    color: #ffffff;
-}
-
-
-/* SECTION TEXT */
-
-.section-title p,
-.property-location {
-    color: #ffffff;
-}
-
-
-/* PAGE HEADER TEXT */
-
-.page-header p {
-    color: #ffffff;
-}
-
-
-/* PROPERTY TEXT */
-
-.property-content h3,
-.property-location,
-.property-price {
-    color: #ffffff;
-}
-
-
-/* DETAILS TEXT */
-
-.detail-box,
-.detail-box h1,
-.detail-box h2,
-.detail-box h3,
-.detail-box h4,
-.detail-box h5,
-.detail-box h6,
-.detail-box p,
-.detail-box span,
-.detail-box small {
-    color: #ffffff;
-}
-
-
-/* OFFICE TEXT */
-
-.office-card,
-.office-card h1,
-.office-card h2,
-.office-card h3,
-.office-card h4,
-.office-card h5,
-.office-card h6,
-.office-card p {
-    color: #ffffff;
-}
-
-
-/* REVIEW PAGE */
-
-.review-form-card,
-.review-form-card h1,
-.review-form-card h2,
-.review-form-card h3,
-.review-form-card p,
-.review-form-card label {
-    color: #ffffff;
-}
-
-
-/* FORM INPUTS STAY EASY TO READ */
-
-.form-group input,
-.form-group textarea,
-.form-group select {
-    background: #ffffff;
-    color: #222222;
-}
-
-
-/* REVIEW FORM INPUTS */
-
-.review-form input,
-.review-form textarea,
-.review-form select {
-    background: #ffffff;
-    color: #222222;
-}
-
-
-/* KEEP BUTTONS VISIBLE */
-
-.btn-primary {
-    background: #18202b;
-    color: #ffffff;
-}
-
-.btn-secondary {
-    background: #ffffff;
-    color: #222222;
-}
-
-
-/* KEEP PROPERTY IMAGES VISIBLE */
-
-.property-image,
-.detail-image {
-    background: transparent;
-}
-
-/* CAREER APPLICATION LINK */
+  /* CAREER APPLICATION LINK */
 
 .apply-link {
     display: inline-block;
     cursor: pointer;
     text-decoration: none;
-    background: #18202b;
+    background: #10233F;
     color: #ffffff;
     padding: 10px 18px;
     border-radius: 6px;
@@ -874,7 +716,7 @@ main span {
     margin: 0 auto 30px;
     padding: 30px;
     border-radius: 12px;
-    background: rgba(0, 0, 0, 0.25);
+    background: #FFFFFF;
 }
 
 
@@ -908,7 +750,7 @@ main span {
 .career-position .apply-link {
     display: inline-block;
     cursor: pointer;
-    background: #18202b;
+    background: #10233F;
     color: #ffffff;
     padding: 11px 20px;
     border-radius: 6px;
@@ -918,7 +760,7 @@ main span {
 }
 
 .career-position .apply-link:hover {
-    background: #2d3744;
+    background: #243E60;
     text-decoration: none;
 }
 
@@ -936,7 +778,7 @@ main span {
     max-width: 700px;
     margin: 25px auto 5px;
     padding: 35px 40px;
-    background: rgba(255, 255, 255, 0.08);
+    background: #F8F7F4;
     border-radius: 12px;
 }
 
@@ -960,7 +802,7 @@ main span {
 /* CAREER FORM LABELS */
 
 .career-position .form-container form p label {
-    color: #ffffff;
+    color: #10233F;
 }
 
 
@@ -1030,7 +872,7 @@ main span {
 
 .leadership-section .section-title h2,
 .leadership-section .section-title p {
-    color: white;
+    color: #10233F;
 }
 
 .leadership-grid {
@@ -1042,7 +884,7 @@ main span {
 
 .leadership-card {
     width: 280px;
-    background: rgba(0, 0, 0, 0.65);
+    background: #10233F;
     border-radius: 12px;
     overflow: hidden;
     text-align: center;
@@ -1327,3 +1169,35 @@ main span {
     }
 
 }
+
+/* AMSCEL brand colours: preserve existing layout and media rules. */
+main { background: #F8F7F4; color: #1F2937; }
+.site-header { background: #10233F; color: #FFFFFF; border-bottom-color: #D4AF37; }
+.navbar nav a { color: #FFFFFF; }
+.header-moving-text span { color: #D4AF37; }
+.admin-link { border: 1px solid #D4AF37; }
+.review-links a { background: #D4AF37; border-color: #D4AF37; color: #10233F; }
+.review-links a:hover { background: #E4C766; border-color: #E4C766; color: #10233F; }
+.hero, .page-header { background: #F8F7F4; color: #10233F; }
+.hero p, .page-header p, .section-title p, .property-location { color: #475569; }
+.section-title h1, .section-title h2, .property-content h3, .property-price { color: #10233F; }
+.property-card, .detail-box, .form-container, .review-form-card, .office-card, .career-position {
+    color: #1F2937;
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 5px 18px rgba(16,35,63,0.06);
+}
+/* About page has explicit white inline text from its former image background. */
+main .section-title[style*="color: white"],
+main .section-title [style*="color: white"],
+main .detail-box[style*="color: white"],
+main .detail-box [style*="color: white"],
+main [style*="color: white"] { color: #1F2937 !important; }
+main .property-statistics-section { background: #10233F; }
+main .property-statistics-section .section-title h2,
+main .property-statistics-section .section-title p { color: #FFFFFF; }
+main .featured-slider-button { background: #10233F; }
+.site-footer { background: #10233F; color: #FFFFFF; }
+.site-footer h3 { color: #D4AF37; }
+.copyright { color: #FFFFFF; }
+.form-group input, .form-group textarea, .form-group select { background: #FFFFFF; color: #1F2937; }
+main .errorlist { color: #B91C1C; }

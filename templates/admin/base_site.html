@@ -1,0 +1,52 @@
+
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}
+
+    {% if subtitle %}{{ subtitle }} | {% endif %}
+    {{ title }} | AMSCEL Property Limited
+
+{% endblock %}
+
+
+{% block branding %}
+
+    <div id="site-name">
+
+        <a href="/admin/">
+
+            AMSCEL PROPERTY LIMITED
+
+        </a>
+
+    </div>
+
+{% endblock %}
+
+
+{% block breadcrumbs %}
+
+    <div class="breadcrumbs">
+
+        <a href="/">Main Website</a>
+
+        &rsaquo;
+
+        <a href="{% url 'admin:index' %}">
+            Administration
+        </a>
+
+        {% if title %}
+
+            &rsaquo; {{ title }}
+
+        {% endif %}
+
+    </div>
+
+{% endblock %}
+
+
+{% block nav-global %}
+{% endblock %}

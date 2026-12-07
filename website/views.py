@@ -1,3 +1,4 @@
+
 from django import forms
 from django.shortcuts import render, redirect
 
@@ -12,6 +13,10 @@ from .models import CompanyReview, CompanyLeadership
 from notifications.services import notify_submission
 
 
+# ==========================================
+# CONTACT ENQUIRY FORM
+# ==========================================
+
 class ContactForm(forms.ModelForm):
 
     class Meta:
@@ -19,10 +24,14 @@ class ContactForm(forms.ModelForm):
         fields = ["name", "phone", "email", "message"]
 
 
+# ==========================================
+# HOMEPAGE
+# ==========================================
+
 def home(request):
 
     properties = Property.objects.filter(
-        is_featured=True,
+        featured=True,
         status="available"
     )[:6]
 
@@ -60,10 +69,21 @@ def home(request):
     )
 
 
+# ==========================================
+# ABOUT US
+# ==========================================
+
 def about(request):
 
-    return render(request, "website/about.html")
+    return render(
+        request,
+        "website/about.html"
+    )
 
+
+# ==========================================
+# CONTACT US AND EMAIL NOTIFICATIONS
+# ==========================================
 
 def contact(request):
 
@@ -95,6 +115,10 @@ def contact(request):
     )
 
 
+# ==========================================
+# CONTACT SUCCESS PAGE
+# ==========================================
+
 def contact_success(request):
 
     return render(
@@ -102,6 +126,10 @@ def contact_success(request):
         "website/contact_success.html"
     )
 
+
+# ==========================================
+# COMPANY OFFICES
+# ==========================================
 
 def offices(request):
 
@@ -115,6 +143,10 @@ def offices(request):
         {"offices": offices}
     )
 
+
+# ==========================================
+# AVAILABLE HOUSES
+# ==========================================
 
 def houses(request):
 
@@ -130,6 +162,10 @@ def houses(request):
     )
 
 
+# ==========================================
+# COMPANY REVIEWS
+# ==========================================
+
 def company_reviews(request):
 
     reviews = CompanyReview.objects.all()
@@ -140,6 +176,10 @@ def company_reviews(request):
         {"reviews": reviews}
     )
 
+
+# ==========================================
+# RATE AMSCEL AND EMAIL NOTIFICATIONS
+# ==========================================
 
 def rate_amscel(request):
 

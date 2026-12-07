@@ -1,0 +1,501 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Secure Staff Login | AMSCEL Property Limited</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: linear-gradient(
+                135deg,
+                #081426,
+                #10233f,
+                #1c395b
+            );
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #ffffff;
+        }
+
+        .top-bar {
+            padding: 24px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .brand {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            color: #d4af37;
+            text-decoration: none;
+        }
+
+        .home-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 14px;
+            border: 1px solid rgba(255,255,255,0.4);
+            border-radius: 8px;
+            padding: 12px 18px;
+            transition: 0.3s;
+        }
+
+        .home-link:hover {
+            background: #d4af37;
+            color: #10233f;
+            border-color: #d4af37;
+        }
+
+        .main-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 35px 20px;
+        }
+
+        .login-card {
+            background: #ffffff;
+            color: #10233f;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 25px 65px rgba(0,0,0,0.3);
+        }
+
+        .gold-line {
+            height: 6px;
+            background: #d4af37;
+        }
+
+        .card-content {
+            padding: 38px;
+        }
+
+        .security-icon {
+            width: 68px;
+            height: 68px;
+            margin: 0 auto 22px;
+            background: #10233f;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .security-icon svg {
+            width: 30px;
+            height: 30px;
+            stroke: #d4af37;
+        }
+
+        .heading {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .heading h1 {
+            font-size: 26px;
+            margin: 0 0 12px;
+        }
+
+        .heading p {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #64748b;
+            margin: 0;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 9px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background: #f8fafc;
+            font-size: 16px;
+            color: #10233f;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus {
+            border-color: #b18b18;
+            box-shadow: 0 0 0 3px rgba(212,175,55,0.18);
+            background: #ffffff;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper input {
+            padding-right: 72px;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            color: #10233f;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .login-button {
+            width: 100%;
+            border: none;
+            background: #10233f;
+            color: #ffffff;
+            padding: 16px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .login-button:hover {
+            background: #d4af37;
+            color: #10233f;
+        }
+
+        .error-box {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.6;
+            margin-bottom: 22px;
+        }
+
+        .errorlist {
+            color: #991b1b;
+            font-size: 13px;
+            padding-left: 18px;
+        }
+
+        .divider {
+            height: 1px;
+            background: #e2e8f0;
+            margin: 26px 0;
+        }
+
+        .back-button {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #10233f;
+            border-radius: 8px;
+            color: #10233f;
+            text-decoration: none;
+            text-align: center;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .back-button:hover {
+            background: #f1f5f9;
+        }
+
+        .security-notice {
+            background: #f1f5f9;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 24px;
+            font-size: 12px;
+            line-height: 1.7;
+            color: #475569;
+            text-align: center;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 25px 20px;
+            font-size: 13px;
+            color: #cbd5e1;
+            line-height: 1.8;
+        }
+
+        .footer a {
+            color: #d4af37;
+            text-decoration: none;
+        }
+
+        @media (max-width: 480px) {
+
+            .top-bar {
+                justify-content: center;
+                text-align: center;
+            }
+
+            .brand {
+                font-size: 16px;
+            }
+
+            .card-content {
+                padding: 28px 22px;
+            }
+
+            .heading h1 {
+                font-size: 23px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <header class="top-bar">
+
+        <a href="/" class="brand">
+            AMSCEL PROPERTY LIMITED
+        </a>
+
+        <a href="/" class="home-link">
+            &#8592; Main Website
+        </a>
+
+    </header>
+
+    <main class="main-container">
+
+        <section class="login-card">
+
+            <div class="gold-line"></div>
+
+            <div class="card-content">
+
+                <div class="security-icon">
+
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <rect x="3" y="11"
+                              width="18" height="11"
+                              rx="2"></rect>
+
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4">
+                        </path>
+
+                        <path d="M12 15v3"></path>
+
+                    </svg>
+
+                </div>
+
+                <div class="heading">
+
+                    <h1>Staff &amp; Administration</h1>
+
+                    <p>
+                        Welcome to the AMSCEL Property Limited
+                        secure management portal.
+                        Please sign in to continue.
+                    </p>
+
+                </div>
+
+                {% if form.non_field_errors %}
+
+                    <div class="error-box" role="alert">
+
+                        {{ form.non_field_errors }}
+
+                    </div>
+
+                {% endif %}
+
+                {% if user.is_authenticated %}
+
+                    <div class="error-box" role="alert">
+
+                        Your current account does not have
+                        permission to access this administration
+                        portal. Please sign in with an authorized
+                        staff account.
+
+                    </div>
+
+                {% endif %}
+
+                <form method="post"
+                      action="{{ app_path }}"
+                      id="login-form">
+
+                    {% csrf_token %}
+
+                    <div class="form-group">
+
+                        <label for="id_username">
+                            Username
+                        </label>
+
+                        {{ form.username }}
+
+                        {{ form.username.errors }}
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label for="id_password">
+                            Password
+                        </label>
+
+                        <div class="password-wrapper">
+
+                            {{ form.password }}
+
+                            <button type="button"
+                                    class="toggle-password"
+                                    id="togglePassword"
+                                    aria-controls="id_password"
+                                    aria-pressed="false">
+
+                                Show
+
+                            </button>
+
+                        </div>
+
+                        {{ form.password.errors }}
+
+                    </div>
+
+                    <input type="hidden"
+                           name="next"
+                           value="{{ next }}">
+
+                    <button type="submit"
+                            class="login-button">
+
+                        Secure Sign In
+
+                    </button>
+
+                </form>
+
+                <div class="divider"></div>
+
+                <a href="/" class="back-button">
+
+                    &#8592; Back to Main Website
+
+                </a>
+
+                <div class="security-notice">
+
+                    <strong>Authorized Personnel Only</strong>
+
+                    <br>
+
+                    This portal is restricted to authorized
+                    AMSCEL Property Limited administrators
+                    and staff members.
+
+                    <br><br>
+
+                    For login assistance, please contact
+                    your system administrator.
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+
+        &copy; {% now "Y" %} AMSCEL Property Limited.
+        All Rights Reserved.
+
+        <br>
+
+        <a href="mailto:amscelproperties@gmail.com">
+            amscelproperties@gmail.com
+        </a>
+
+    </footer>
+
+    <script>
+
+        const toggleButton =
+            document.getElementById("togglePassword");
+
+        const passwordInput =
+            document.getElementById("id_password");
+
+        toggleButton.addEventListener("click", function () {
+
+            const isHidden =
+                passwordInput.type === "password";
+
+            passwordInput.type =
+                isHidden ? "text" : "password";
+
+            toggleButton.textContent =
+                isHidden ? "Hide" : "Show";
+
+            toggleButton.setAttribute(
+                "aria-pressed",
+                String(isHidden)
+            );
+
+        });
+
+    </script>
+
+</body>
+
+</html>
