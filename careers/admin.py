@@ -1,4 +1,6 @@
 from django.contrib import admin
+from django.urls import reverse
+from django.utils.html import format_html
 
 from .models import CareerApplication, CareerSetting, CareerPosition
 
@@ -24,9 +26,15 @@ class CareerApplicationAdmin(admin.ModelAdmin):
         "address",
     )
 
-    readonly_fields = (
-        "created_at",
-    )
+    exclude = ("cv",)
+    readonly_fields = ("created_at", "download_cv")
+
+    @admin.display(description="Private CV")
+    def download_cv(self, obj):
+        if obj and obj.cv:
+            return format_html('<a href="{}">Download CV</a>', reverse('private_cv', args=[obj.pk]))
+        return "—"
+
 
 
 @admin.register(CareerSetting)
@@ -49,7 +57,7 @@ class CareerSettingAdmin(admin.ModelAdmin):
     career_status.short_description = "Career Applications"
 
     def has_add_permission(self, request):
-        return not CareerSetting.objects.exists()
+        return super().has_add_permission(request) and not CareerSetting.objects.exists()
 
 
 @admin.register(CareerPosition)

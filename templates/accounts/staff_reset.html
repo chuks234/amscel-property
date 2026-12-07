@@ -1,0 +1,1 @@
+{% extends "accounts/staff_reset_base.html" %}{% block content %}<h1>Forgot password?</h1><p>Enter the email registered to your staff login account.</p><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Send reset link</button></form>{% endblock %}

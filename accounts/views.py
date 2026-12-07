@@ -1,4 +1,6 @@
 from django.contrib import messages
+from django.views.decorators.cache import never_cache
+from django.core.exceptions import PermissionDenied
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
@@ -43,8 +45,11 @@ def register(request):
     )
 
 
+@never_cache
 @login_required
 def dashboard(request):
+    if request.user.is_staff:
+        return redirect("admin:index")
 
     review = CompanyReview.objects.filter(
         user=request.user
@@ -57,8 +62,11 @@ def dashboard(request):
     )
 
 
+@never_cache
 @login_required
 def add_review(request):
+    if request.user.is_staff:
+        raise PermissionDenied
 
     existing_review = CompanyReview.objects.filter(
         user=request.user
@@ -126,8 +134,11 @@ def add_review(request):
     )
 
 
+@never_cache
 @login_required
 def delete_review(request, review_id):
+    if request.user.is_staff:
+        raise PermissionDenied
 
     review = get_object_or_404(
         CompanyReview,

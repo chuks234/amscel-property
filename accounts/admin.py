@@ -405,3 +405,27 @@ from . import payroll_admin
 
 # Register staff account security.
 from . import staff_security
+from .models import StaffAssessment
+@admin.register(StaffAssessment)
+class StaffAssessmentAdmin(admin.ModelAdmin):
+    list_display = ('staff', 'date', 'rating', 'assessor')
+    readonly_fields = ('assessor', 'created_at')
+
+    def has_module_permission(self, request):
+        return request.user.is_active and request.user.is_superuser
+
+    def has_view_permission(self, request, obj=None):
+        return self.has_module_permission(request)
+
+    def has_add_permission(self, request):
+        return self.has_module_permission(request)
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_active and request.user.is_superuser
+
+    def save_model(self, request, obj, form, change):
+        obj.assessor = request.user
+        super().save_model(request, obj, form, change)

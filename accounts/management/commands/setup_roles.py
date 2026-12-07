@@ -12,10 +12,10 @@ class Command(BaseCommand):
         roles = {
             "HR Officer": {
                 "careers.careerposition": [
-                    "view", "add", "change"
+                    "view", "add", "change", "delete"
                 ],
                 "careers.careerapplication": [
-                    "view"
+                    "view", "delete"
                 ],
                 "careers.careersetting": [
                     "view", "add", "change"
@@ -60,6 +60,9 @@ class Command(BaseCommand):
                     "view"
                 ],
                 "investments.investmentapplication": [
+                    "view"
+                ],
+                "accounts.companyreview": [
                     "view"
                 ],
                 "website.companyreview": [

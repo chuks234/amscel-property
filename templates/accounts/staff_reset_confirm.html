@@ -1,0 +1,1 @@
+{% extends "accounts/staff_reset_base.html" %}{% block content %}<h1>Choose a new password</h1>{% if validlink %}<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Reset password</button></form>{% else %}<p>This link is invalid or expired.</p><a href="{% url 'accounts:staff_reset' %}">Request another link</a>{% endif %}{% endblock %}

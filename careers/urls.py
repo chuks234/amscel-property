@@ -4,6 +4,7 @@ from . import views
 
 
 urlpatterns = [
+    path("private-cv/<int:pk>/", views.private_cv, name="private_cv"),
 
     path(
         "",

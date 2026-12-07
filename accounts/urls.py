@@ -65,3 +65,6 @@ urlpatterns += [
         name="staff_profile"
     ),
 ]
+
+from .staff_reset_urls import urlpatterns as staff_reset_patterns
+urlpatterns += staff_reset_patterns

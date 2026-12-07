@@ -32,6 +32,13 @@ urlpatterns = [
    
 ]
 
+from django.http import Http404
+
+def blocked_legacy_cv(request, **kwargs):
+    raise Http404
+
+urlpatterns += [path("media/career_cvs/<path:name>", blocked_legacy_cv)]
+
 if settings.DEBUG:
     urlpatterns += static(
         settings.MEDIA_URL,

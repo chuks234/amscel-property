@@ -2,7 +2,11 @@ from django.urls import path
 
 from . import views
 
+from django.views.generic import TemplateView
+
 urlpatterns = [
+    path("privacy/", TemplateView.as_view(template_name="website/privacy.html"), name="privacy_policy"),
+    path("cookies/", TemplateView.as_view(template_name="website/cookies.html"), name="cookie_policy"),
 
     path("", views.home, name="home"),
 

@@ -68,3 +68,21 @@ def career_success(request):
         request,
         "career_success.html"
     )
+
+from django.http import FileResponse, Http404
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404
+from django.views.decorators.cache import never_cache
+from .models import CareerApplication
+
+@never_cache
+def private_cv(request, pk):
+    user = request.user
+    if not (user.is_active and user.is_staff and (user.is_superuser or (user.groups.filter(name="HR Officer").exists() and user.has_perm("careers.view_careerapplication")))):
+        raise PermissionDenied
+    obj = get_object_or_404(CareerApplication, pk=pk)
+    try:
+        handle = obj.cv.open('rb')
+    except (FileNotFoundError, ValueError):
+        raise Http404
+    return FileResponse(handle, as_attachment=True, filename=obj.cv.name.rsplit('/', 1)[-1], content_type='application/octet-stream')

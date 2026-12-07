@@ -2,6 +2,8 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.forms import AdminPasswordChangeForm
+from django import forms
+from .signals import STAFF_ROLES
 from django.db import transaction
 from django.db.models import Q
 from django.core.exceptions import PermissionDenied
@@ -49,6 +51,22 @@ class AmscelUserAdmin(UserAdmin):
     change_password_form = (
         StaffAdminPasswordChangeForm
     )
+
+    def get_form(self, request, obj=None, **kwargs):
+        base = super().get_form(request, obj, **kwargs)
+        class RoleForm(base):
+            def clean(self):
+                data = super().clean()
+                staff = data.get('is_staff', self.instance.is_staff)
+                superuser = data.get('is_superuser', self.instance.is_superuser)
+                groups = data.get('groups')
+                perms = data.get('user_permissions')
+                if staff and not superuser and groups is not None:
+                    names = list(groups.values_list('name', flat=True))
+                    if len(names) != 1 or names[0] not in STAFF_ROLES or (perms is not None and perms.exists()):
+                        raise forms.ValidationError('Assign exactly one staff department and no direct permissions.')
+                return data
+        return RoleForm
 
     def get_queryset(self, request):
 

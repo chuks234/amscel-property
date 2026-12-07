@@ -1,3 +1,4 @@
+from .payroll_recovery import recover_approved
 from django.contrib import admin
 from django import forms
 from django.db import transaction
@@ -272,6 +273,8 @@ class MonthlyPayrollAdmin(admin.ModelAdmin):
                 "confirm_payroll_payment", None
             )
 
+        if request.user.is_superuser:
+            actions["recover_approved"] = (recover_approved, "recover_approved", "Recover approved unpaid payroll to draft")
         return actions
 
     @admin.display(

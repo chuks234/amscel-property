@@ -1,0 +1,10 @@
+<style>
+#amscel-cookie {position:fixed;bottom:16px;left:16px;right:16px;max-width:680px;margin:auto;background:#10233f;color:white;padding:20px;border-radius:12px;z-index:100000;box-shadow:0 4px 20px #0004;font-size:14px;max-height:80vh;overflow:auto}
+#amscel-cookie[hidden]{display:none} #amscel-cookie a{color:#f4d675} #amscel-cookie button{padding:10px 16px;background:white;color:#10233f;border:1px solid #d4af37;border-radius:6px;cursor:pointer} #amscel-cookie .choices{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+</style>
+<div id="amscel-cookie" hidden role="region" aria-label="Cookie preferences">
+<strong>We respect your privacy</strong><p>Essential cookies keep login and security working. Optional cookies are not currently used. You may accept or reject optional cookies and change your choice later.</p>
+<a href="{% url 'privacy_policy' %}">Privacy Policy</a> | <a href="{% url 'cookie_policy' %}">Cookie Policy</a>
+<div class="choices"><button type="button" data-consent="accept">Accept All</button><button type="button" data-consent="reject">Reject Optional</button></div></div>
+<div style="text-align:center;padding:10px"><a href="{% url 'privacy_policy' %}">Privacy Policy</a> | <a href="{% url 'cookie_policy' %}">Cookie Policy</a> | <button type="button" id="amscel-cookie-settings">Cookie Preferences</button></div>
+<script>(function(){const b=document.getElementById('amscel-cookie');const key='amscel_cookie_choice_v1';let choice;try{choice=localStorage.getItem(key)}catch(e){} b.hidden=['accept','reject'].includes(choice);document.getElementById('amscel-cookie-settings').onclick=()=>{b.hidden=false;b.querySelector('button').focus()};b.querySelectorAll('[data-consent]').forEach(x=>x.onclick=()=>{try{localStorage.setItem(key,x.dataset.consent)}catch(e){}b.hidden=true;document.getElementById('amscel-cookie-settings').focus()});})();</script>

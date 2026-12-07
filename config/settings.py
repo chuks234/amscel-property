@@ -73,6 +73,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
+    "accounts.rate_limit.SubmissionLimitMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "accounts.middleware.StaffPasswordMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
@@ -243,25 +244,21 @@ SERVER_EMAIL = DEFAULT_FROM_EMAIL
 EMAIL_TIMEOUT = 10
 
 # ==========================================
-# AMSCEL WEBSITE SECURITY
+# SESSION SECURITY AND INACTIVITY TIMEOUT
 # ==========================================
 
-SECURE_CONTENT_TYPE_NOSNIFF = True
+# Expire authenticated sessions after 10 minutes.
+SESSION_COOKIE_AGE = 600
 
-X_FRAME_OPTIONS = "DENY"
+# Renew the session expiry on each request.
+SESSION_SAVE_EVERY_REQUEST = True
 
-SESSION_COOKIE_HTTPONLY = True
-
-SESSION_COOKIE_SAMESITE = "Lax"
-
-CSRF_COOKIE_SAMESITE = "Lax"
-
-SECURE_REFERRER_POLICY = "strict-origin-when-cross-origin"
-
-SESSION_COOKIE_AGE = 3600
-
+# Expire the session when the browser closes.
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 
+# Protect session cookies.
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = "Lax"
 # Production-only security settings
 
 if not DEBUG:
@@ -286,3 +283,9 @@ LOGIN_URL = "/account/login/"
 LOGIN_REDIRECT_URL = "/account/dashboard/"
 
 LOGOUT_REDIRECT_URL = "/"
+# Phase 23: private uploads outside public media
+PRIVATE_CV_ROOT = BASE_DIR / "private_uploads"
+
+# Staff password recovery
+PASSWORD_RESET_TIMEOUT = 900
+STAFF_RESET_DOMAIN = os.getenv("STAFF_RESET_DOMAIN", "")

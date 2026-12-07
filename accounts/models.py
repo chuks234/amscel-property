@@ -332,3 +332,12 @@ class PayrollEntry(models.Model):
 
     def __str__(self):
         return f"{self.staff} - {self.payroll}"
+
+
+class StaffAssessment(models.Model):
+    staff = models.ForeignKey(StaffProfile, on_delete=models.PROTECT)
+    assessor = models.ForeignKey("auth.User", on_delete=models.PROTECT)
+    date = models.DateField()
+    rating = models.PositiveSmallIntegerField(choices=[(i, str(i)) for i in range(1, 6)])
+    comments = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)

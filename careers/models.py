@@ -1,5 +1,6 @@
 
 from django.db import models
+from .storage import PrivateCVStorage
 
 
 class CareerApplication(models.Model):
@@ -12,7 +13,7 @@ class CareerApplication(models.Model):
 
     address = models.TextField()
 
-    cv = models.FileField(upload_to="career_cvs/")
+    cv = models.FileField(upload_to="career_cvs/", storage=PrivateCVStorage())
 
     created_at = models.DateTimeField(
         auto_now_add=True

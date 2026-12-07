@@ -101,20 +101,26 @@ class HRBankDetailsInline(admin.StackedInline):
         user = request.user
 
         if not user.is_active or not user.is_staff:
-
             return False
 
         if user.is_superuser:
-
             return True
 
         if not user.groups.filter(
             name="HR Officer"
         ).exists():
-
             return False
 
-        return obj is None or obj.user_id is None
+        if obj is None:
+            return True
+
+        if not obj.is_active or obj.user_id:
+            return False
+
+        return not StaffBankDetails.objects.filter(
+            staff=obj,
+            is_verified=True,
+        ).exists()
 
     def has_view_permission(self, request, obj=None):
 
