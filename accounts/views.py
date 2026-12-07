@@ -1,4 +1,3 @@
-
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -7,16 +6,21 @@ from django.shortcuts import get_object_or_404, redirect, render
 from .forms import CompanyReviewForm, CustomerRegistrationForm
 from .models import CompanyReview
 
+from notifications.services import notify_submission
+
 
 def register(request):
 
     if request.user.is_authenticated:
+
         return redirect("accounts:dashboard")
 
     if request.method == "POST":
+
         form = CustomerRegistrationForm(request.POST)
 
         if form.is_valid():
+
             user = form.save()
 
             login(request, user)
@@ -29,14 +33,13 @@ def register(request):
             return redirect("accounts:dashboard")
 
     else:
+
         form = CustomerRegistrationForm()
 
     return render(
         request,
         "accounts/register.html",
-        {
-            "form": form,
-        }
+        {"form": form}
     )
 
 
@@ -50,9 +53,7 @@ def dashboard(request):
     return render(
         request,
         "accounts/dashboard.html",
-        {
-            "review": review,
-        }
+        {"review": review}
     )
 
 
@@ -66,11 +67,14 @@ def add_review(request):
     if request.method == "POST":
 
         if existing_review:
+
             form = CompanyReviewForm(
                 request.POST,
                 instance=existing_review
             )
+
         else:
+
             form = CompanyReviewForm(request.POST)
 
         if form.is_valid():
@@ -80,6 +84,18 @@ def add_review(request):
             review.user = request.user
 
             review.save()
+
+            if not existing_review or form.has_changed():
+
+                notify_submission(
+                    event_type="review",
+                    reference=f"CUS-REV-{review.pk:06d}",
+                    customer_name=(
+                        request.user.get_full_name()
+                        or request.user.username
+                    ),
+                    customer_email=request.user.email,
+                )
 
             messages.success(
                 request,
@@ -91,10 +107,13 @@ def add_review(request):
     else:
 
         if existing_review:
+
             form = CompanyReviewForm(
                 instance=existing_review
             )
+
         else:
+
             form = CompanyReviewForm()
 
     return render(
@@ -117,6 +136,7 @@ def delete_review(request, review_id):
     )
 
     if request.method == "POST":
+
         review.delete()
 
         messages.success(
@@ -125,4 +145,3 @@ def delete_review(request, review_id):
         )
 
     return redirect("accounts:dashboard")
-

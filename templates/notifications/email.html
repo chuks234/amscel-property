@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{{ subject }}</title>
+</head>
+
+<body style="margin:0; padding:0; background:#f1f3f6;
+             font-family:Arial, sans-serif;">
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       role="presentation"
+       style="background:#f1f3f6;">
+
+<tr>
+<td align="center" style="padding:25px 10px;">
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       role="presentation"
+       style="max-width:620px; background:#ffffff;
+              border-radius:8px; overflow:hidden;">
+
+    <!-- COMPANY HEADER -->
+
+    <tr>
+        <td align="center"
+            style="background:#10233f;
+                   padding:30px 20px;">
+
+            <h1 style="color:#d4af37;
+                       font-size:25px;
+                       margin:0;">
+
+                AMSCEL
+
+            </h1>
+
+            <p style="color:#ffffff;
+                      font-size:15px;
+                      letter-spacing:2px;
+                      margin:8px 0 0;">
+
+                PROPERTY LIMITED
+
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- GOLD DIVIDER -->
+
+    <tr>
+        <td style="background:#d4af37;
+                   height:5px;">
+        </td>
+    </tr>
+
+    <!-- EMAIL CONTENT -->
+
+    <tr>
+        <td style="padding:30px;
+                   color:#263348;
+                   font-size:15px;
+                   line-height:1.8;">
+
+            <h2 style="color:#10233f;
+                       font-size:22px;
+                       margin-top:0;">
+
+                {{ subject }}
+
+            </h2>
+
+            {{ message|linebreaks }}
+
+        </td>
+    </tr>
+
+    <!-- CONTACT INFORMATION -->
+
+    <tr>
+        <td style="background:#f5f6f8;
+                   padding:25px;
+                   color:#10233f;
+                   font-size:14px;
+                   line-height:1.8;">
+
+            <strong>Contact AMSCEL</strong>
+
+            <p>
+                Suite 305/306, Rock of Ages Mall,
+                Utako, Abuja, Nigeria.
+            </p>
+
+            <p>
+                Telephone:
+
+                <a href="tel:+2347089966188"
+                   style="color:#10233f;">
+
+                    +234 708 996 6188
+
+                </a>
+            </p>
+
+            <p>
+                WhatsApp:
+
+                <a href="https://wa.me/2349064117645"
+                   style="color:#128c4a;">
+
+                    +234 906 411 7645
+
+                </a>
+            </p>
+
+            <p>
+                Email:
+
+                <a href="mailto:amscelproperties@gmail.com"
+                   style="color:#10233f;">
+
+                    amscelproperties@gmail.com
+
+                </a>
+            </p>
+
+        </td>
+    </tr>
+
+    <!-- FOOTER -->
+
+    <tr>
+        <td align="center"
+            style="background:#10233f;
+                   color:#ffffff;
+                   padding:25px;
+                   font-size:12px;
+                   line-height:1.7;">
+
+            <strong style="color:#d4af37;">
+
+                AMSCEL PROPERTY LIMITED
+
+            </strong>
+
+            <p>
+                This is an automatically generated email.
+            </p>
+
+            <p>
+                &copy; {% now "Y" %}
+                AMSCEL PROPERTY LIMITED.
+                All rights reserved.
+            </p>
+
+        </td>
+    </tr>
+
+</table>
+
+</td>
+</tr>
+
+</table>
+
+</body>
+</html>

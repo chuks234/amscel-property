@@ -47,3 +47,21 @@ path(
 
 
 ]
+
+
+from . import staff_views
+
+urlpatterns += [
+    path(
+        "staff/change-password/",
+        staff_views.staff_change_password,
+        name="staff_change_password"
+    ),
+]
+urlpatterns += [
+    path(
+        "staff/profile/",
+        staff_views.staff_profile,
+        name="staff_profile"
+    ),
+]

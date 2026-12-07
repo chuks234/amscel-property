@@ -1,17 +1,29 @@
+from django import forms
 from django.shortcuts import render, redirect
 
 from offices.models import Office
 from properties.models import Property
 from enquiries.models import Enquiry
 from clients.models import Client
+
 from .forms import CompanyReviewForm
 from .models import CompanyReview, CompanyLeadership
 
+from notifications.services import notify_submission
+
+
+class ContactForm(forms.ModelForm):
+
+    class Meta:
+        model = Enquiry
+        fields = ["name", "phone", "email", "message"]
+
 
 def home(request):
+
     properties = Property.objects.filter(
-        status="available",
-        featured=True
+        is_featured=True,
+        status="available"
     )[:6]
 
     leadership = CompanyLeadership.objects.filter(
@@ -49,29 +61,53 @@ def home(request):
 
 
 def about(request):
+
     return render(request, "website/about.html")
 
 
 def contact(request):
+
     if request.method == "POST":
-        Enquiry.objects.create(
-            name=request.POST.get("name"),
-            phone=request.POST.get("phone"),
-            email=request.POST.get("email"),
-            message=request.POST.get("message"),
-        )
 
-        return redirect("contact_success")
+        form = ContactForm(request.POST)
 
-    return render(request, "website/contact.html")
+        if form.is_valid():
+
+            enquiry = form.save()
+
+            notify_submission(
+                event_type="contact",
+                reference=f"ENQ-{enquiry.pk:06d}",
+                customer_name=enquiry.name,
+                customer_email=enquiry.email,
+            )
+
+            return redirect("contact_success")
+
+    else:
+
+        form = ContactForm()
+
+    return render(
+        request,
+        "website/contact.html",
+        {"form": form}
+    )
 
 
 def contact_success(request):
-    return render(request, "website/contact_success.html")
+
+    return render(
+        request,
+        "website/contact_success.html"
+    )
 
 
 def offices(request):
-    offices = Office.objects.filter(is_active=True)
+
+    offices = Office.objects.filter(
+        is_active=True
+    )
 
     return render(
         request,
@@ -81,7 +117,8 @@ def offices(request):
 
 
 def houses(request):
-    houses = Property.objects.filter(
+
+    properties = Property.objects.filter(
         property_type="house",
         status="available"
     )
@@ -89,11 +126,12 @@ def houses(request):
     return render(
         request,
         "properties/house_list.html",
-        {"houses": houses}
+        {"properties": properties}
     )
 
 
 def company_reviews(request):
+
     reviews = CompanyReview.objects.all()
 
     return render(
@@ -104,14 +142,25 @@ def company_reviews(request):
 
 
 def rate_amscel(request):
+
     if request.method == "POST":
+
         form = CompanyReviewForm(request.POST)
 
         if form.is_valid():
-            form.save()
+
+            review = form.save()
+
+            notify_submission(
+                event_type="review",
+                reference=f"REV-{review.pk:06d}",
+                customer_name=review.name,
+            )
+
             return redirect("company_reviews")
 
     else:
+
         form = CompanyReviewForm()
 
     return render(

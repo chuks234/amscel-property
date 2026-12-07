@@ -1,0 +1,60 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<div style="max-width:650px;">
+
+    <h1>AMSCEL PROPERTY LIMITED</h1>
+
+    <h2>Confirm Salary Payment</h2>
+
+    <p>
+        <strong>Payroll:</strong>
+        {{ payroll }}
+    </p>
+
+    <p>
+        <strong>Total Salary Payment:</strong>
+        NGN {{ total|floatformat:2 }}
+    </p>
+
+    <p>
+        Only confirm payment after receiving
+        successful payment confirmation from the bank.
+    </p>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        <input type="hidden"
+               name="action"
+               value="confirm_payroll_payment">
+
+        <input type="hidden"
+               name="_selected_action"
+               value="{{ payroll.pk }}">
+
+        <input type="hidden"
+               name="confirm_payment"
+               value="yes">
+
+        {{ form.as_p }}
+
+        <div class="submit-row">
+
+            <input type="submit"
+                   value="Confirm Payment"
+                   class="default">
+
+            <a href="{% url 'admin:accounts_monthlypayroll_changelist' %}">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employee Profile | AMSCEL</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            margin: 0;
+            color: #14243c;
+        }
+
+        header {
+            background: #10233f;
+            color: #d4af37;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 30px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 10px;
+        }
+
+        button {
+            background: #10233f;
+            color: white;
+            padding: 14px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .errorlist {
+            color: #b00020;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>AMSCEL PROPERTY LIMITED</h1>
+    <p>Employee Information Portal</p>
+</header>
+
+<div class="container">
+
+    <h2>Employee Profile</h2>
+
+    <p>Staff ID: {{ profile.staff_id }}</p>
+    <p>Department: {{ profile.department }}</p>
+
+    <form method="post" autocomplete="off">
+
+        {% csrf_token %}
+
+        <h2>Personal Information</h2>
+
+        {{ personal_form.as_p }}
+
+        <h2>Bank Account Information</h2>
+
+        {{ bank_form.as_p }}
+
+        <button type="submit">
+            Save Employee Information
+        </button>
+
+    </form>
+
+    <p>
+        <a href="{% url 'admin:index' %}">
+            Return to Dashboard
+        </a>
+    </p>
+
+    <form method="post" action="{% url 'accounts:logout' %}">
+        {% csrf_token %}
+        <button type="submit">Logout</button>
+    </form>
+
+</div>
+
+</body>
+</html>

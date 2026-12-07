@@ -3,12 +3,16 @@ import os
 import dj_database_url
 from dotenv import load_dotenv
 
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
 
+# ==========================================
 # SECURITY
+# ==========================================
+
 SECRET_KEY = os.getenv(
     "SECRET_KEY",
     "django-insecure-amscel-development-key-change-this"
@@ -30,8 +34,13 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 
+# ==========================================
 # APPLICATIONS
+# ==========================================
+
 INSTALLED_APPS = [
+    "notifications",
+
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -54,7 +63,10 @@ INSTALLED_APPS = [
 ]
 
 
+# ==========================================
 # MIDDLEWARE
+# ==========================================
+
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -62,21 +74,33 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.middleware.StaffPasswordMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
 
+# ==========================================
 # URLS
+# ==========================================
+
 ROOT_URLCONF = "config.urls"
 
 
+# ==========================================
 # TEMPLATES
+# ==========================================
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
-        "DIRS": [BASE_DIR / "templates"],
+
+        "DIRS": [
+            BASE_DIR / "templates"
+        ],
+
         "APP_DIRS": True,
+
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
@@ -88,13 +112,20 @@ TEMPLATES = [
 ]
 
 
+# ==========================================
 # WSGI
+# ==========================================
+
 WSGI_APPLICATION = "config.wsgi.application"
 
 
+# ==========================================
 # DATABASE
+# ==========================================
+
 # Uses SQLite locally.
-# Render will use PostgreSQL through DATABASE_URL.
+# Hosting uses PostgreSQL through DATABASE_URL.
+
 DATABASES = {
     "default": dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}"
@@ -102,11 +133,17 @@ DATABASES = {
 }
 
 
+# ==========================================
 # PASSWORD VALIDATION
+# ==========================================
+
 AUTH_PASSWORD_VALIDATORS = []
 
 
+# ==========================================
 # INTERNATIONALIZATION
+# ==========================================
+
 LANGUAGE_CODE = "en-us"
 
 TIME_ZONE = "Africa/Lagos"
@@ -116,7 +153,10 @@ USE_I18N = True
 USE_TZ = True
 
 
+# ==========================================
 # STATIC FILES
+# ==========================================
+
 STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
@@ -126,27 +166,64 @@ STATICFILES_DIRS = [
 STATIC_ROOT = BASE_DIR / "staticfiles"
 
 
+# ==========================================
 # MEDIA FILES
+# ==========================================
+
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
 
 
+# ==========================================
 # CLOUDINARY
+# ==========================================
+
 CLOUDINARY_STORAGE = {
-    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME", "ba90ek5l"),
-    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
-    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+
+    "CLOUD_NAME": os.getenv(
+        "CLOUDINARY_CLOUD_NAME",
+        "ba90ek5l"
+    ),
+
+    "API_KEY": os.getenv(
+        "CLOUDINARY_API_KEY"
+    ),
+
+    "API_SECRET": os.getenv(
+        "CLOUDINARY_API_SECRET"
+    ),
+
 }
 
 
-# DEFAULT PRIMARY KEY
-DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+# ==========================================
+# AMSCEL EMAIL NOTIFICATION CONFIGURATION
+# ==========================================
 
+EMAIL_BACKEND = (
+    "django.core.mail.backends.smtp.EmailBackend"
+)
 
-# LOGIN / LOGOUT
-LOGIN_URL = "/admin/login/"
+EMAIL_HOST = "smtp.gmail.com"
 
-LOGIN_REDIRECT_URL = "/admin/"
+EMAIL_PORT = 587
 
-LOGOUT_REDIRECT_URL = "/"
+EMAIL_USE_TLS = True
+
+EMAIL_USE_SSL = False
+
+EMAIL_HOST_USER = "amscelproperties@gmail.com"
+
+EMAIL_HOST_PASSWORD = os.getenv(
+    "AMSCEL_EMAIL_PASSWORD", ""
+).replace(" ", "")
+
+DEFAULT_FROM_EMAIL = (
+    "AMSCEL PROPERTY LIMITED "
+    "<amscelproperties@gmail.com>"
+)
+
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+EMAIL_TIMEOUT = 10

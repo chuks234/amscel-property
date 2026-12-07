@@ -1,24 +1,25 @@
-
 from django.shortcuts import render, redirect
 
 from .forms import CareerApplicationForm
+
 from .models import CareerSetting, CareerPosition
+
+from notifications.services import notify_submission
 
 
 def career(request):
 
-    career_setting, created = CareerSetting.objects.get_or_create(
+    setting, created = CareerSetting.objects.get_or_create(
         pk=1,
-        defaults={
-            "is_enabled": True
-        }
+        defaults={"is_enabled": True}
     )
 
     positions = CareerPosition.objects.filter(
         is_active=True
     )
 
-    if not career_setting.is_enabled:
+    if not setting.is_enabled:
+
         return render(
             request,
             "career_closed.html",
@@ -29,10 +30,21 @@ def career(request):
 
     if request.method == "POST":
 
-        form = CareerApplicationForm(request.POST, request.FILES)
+        form = CareerApplicationForm(
+            request.POST,
+            request.FILES
+        )
 
         if form.is_valid():
-            form.save()
+
+            application = form.save()
+
+            notify_submission(
+                event_type="career",
+                reference=f"JOB-{application.pk:06d}",
+                customer_name=application.name,
+                customer_email=application.email,
+            )
 
             return redirect("career_success")
 
@@ -45,7 +57,7 @@ def career(request):
         "career.html",
         {
             "form": form,
-            "positions": positions
+            "positions": positions,
         }
     )
 
@@ -56,4 +68,3 @@ def career_success(request):
         request,
         "career_success.html"
     )
-

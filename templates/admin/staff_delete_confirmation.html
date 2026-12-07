@@ -1,0 +1,74 @@
+{% extends "admin/base_site.html" %}
+
+{% block content %}
+
+<h1>Confirm Employee Deletion</h1>
+
+<p>
+    You are about to remove the following employees
+    from AMSCEL Property Limited's active system.
+</p>
+
+<ul>
+    {% for employee in employees %}
+        <li>
+            {{ employee.staff_id }} - {{ employee }}
+        </li>
+    {% endfor %}
+</ul>
+
+<p>
+    Their login access will be disabled and they will
+    be removed from active staff records, bank details
+    and future payroll.
+</p>
+
+<p>
+    Historical financial records will be preserved.
+</p>
+
+<form method="post">
+
+    {% csrf_token %}
+
+    {% for employee in employees %}
+
+        <input
+            type="hidden"
+            name="_selected_action"
+            value="{{ employee.pk }}"
+        >
+
+    {% endfor %}
+
+    <input
+        type="hidden"
+        name="action"
+        value="delete_employees"
+    >
+
+    <input
+        type="hidden"
+        name="confirm_deletion"
+        value="yes"
+    >
+
+    <input
+        type="submit"
+        value="Yes, Delete Employees"
+        style="
+            background: #ba2121;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            cursor: pointer;
+        "
+    >
+
+    <a href="{% url 'admin:accounts_staffprofile_changelist' %}">
+        Cancel
+    </a>
+
+</form>
+
+{% endblock %}

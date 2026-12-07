@@ -1,8 +1,8 @@
-from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from .forms import InspectionForm
-from .models import Inspection
+
+from notifications.services import notify_submission
 
 
 def book_inspection(request):
@@ -14,16 +14,28 @@ def book_inspection(request):
         form = InspectionForm(request.POST)
 
         if form.is_valid():
-            form.save()
+
+            inspection = form.save()
+
+            notify_submission(
+                event_type="inspection",
+                reference=f"INS-{inspection.pk:06d}",
+                customer_name=inspection.name,
+                customer_email=inspection.email,
+            )
+
             return redirect("inspection_success")
 
     else:
 
         if property_id:
+
             form = InspectionForm(
                 initial={"property": property_id}
             )
+
         else:
+
             form = InspectionForm()
 
     return render(

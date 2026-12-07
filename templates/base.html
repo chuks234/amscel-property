@@ -19,6 +19,118 @@
       href="{% static 'css/style.css' %}">
 
 
+<!-- Official contact information styling -->
+
+<style>
+
+    .site-footer .official-contact-details,
+    .site-footer .official-contact-details h3,
+    .site-footer .official-contact-details p,
+    .site-footer .official-contact-details a,
+    .site-footer .official-contact-details span,
+    .site-footer .official-contact-details small {
+        color: #ffffff !important;
+    }
+
+    .official-contact-details .contact-link {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 14px;
+        line-height: 1.6;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+
+    .official-contact-details a:hover {
+        color: #ffffff !important;
+        text-decoration: underline;
+    }
+
+    .official-contact-details .contact-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        color: #ffffff !important;
+    }
+
+    .official-contact-details .contact-icon svg {
+        width: 22px;
+        height: 22px;
+    }
+
+    .official-contact-details small {
+        display: block;
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .official-contact-details .email-alternative {
+        display: block;
+        font-size: 12px;
+        margin: 0 0 14px 34px;
+        text-decoration: underline;
+    }
+
+    /* Floating WhatsApp button */
+
+    .amscel-floating-whatsapp {
+        position: fixed;
+        bottom: 25px;
+        right: 25px;
+        width: 60px;
+        height: 60px;
+        background: #128c4a;
+        color: #ffffff !important;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+        z-index: 999;
+        transition: transform 0.2s ease;
+    }
+
+    .amscel-floating-whatsapp svg {
+        width: 32px;
+        height: 32px;
+        fill: currentColor;
+    }
+
+    .amscel-floating-whatsapp:hover {
+        background: #075e54;
+        color: #ffffff !important;
+        transform: scale(1.08);
+    }
+
+    .official-contact-details a:focus-visible,
+    .amscel-floating-whatsapp:focus-visible {
+        outline: 3px solid #ffffff;
+        outline-offset: 4px;
+    }
+
+    @media (max-width: 600px) {
+
+        .amscel-floating-whatsapp {
+            width: 54px;
+            height: 54px;
+            bottom: 15px;
+            right: 15px;
+        }
+
+        .amscel-floating-whatsapp svg {
+            width: 28px;
+            height: 28px;
+        }
+
+    }
+
+</style>
+
 </head>
 
 <body>
@@ -47,13 +159,13 @@
             <a href="/offices/">Offices</a>
             <a href="/contact/">Contact Us</a>
         </nav>
-    
+
         <div class="header-moving-text">
             <span>We are committed to delivering quality services</span>
         </div>
-    
+
     </div>
-    
+
 
     <a href="/admin/" class="admin-link">
         Admin
@@ -103,10 +215,199 @@
     <a href="/contact/">Contact</a>
 </div>
 
-<div>
+<div class="official-contact-details">
+
     <h3>Contact</h3>
-    <p>Abuja, Nigeria</p>
-    <a href="/offices/">Our Offices</a>
+
+    <!-- Clickable office address -->
+
+    <a
+        href="https://www.google.com/maps/dir/?api=1&amp;destination=Rock+of+Ages+Mall+Utako+Abuja+Nigeria"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="contact-link"
+        title="Get Google Maps directions"
+    >
+
+        <span class="contact-icon">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+            >
+                <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/>
+                <circle cx="12" cy="10" r="3"/>
+            </svg>
+
+        </span>
+
+        <span>
+
+            Suite 305/306, Rock of Ages Mall,
+            Utako, Abuja, Nigeria, 900108.
+
+            <small>Get Google Maps directions</small>
+
+        </span>
+
+    </a>
+
+
+    <!-- Direct telephone call -->
+
+    <a
+        href="tel:+2347089966188"
+        class="contact-link"
+        title="Call AMSCEL Property Limited"
+    >
+
+        <span class="contact-icon">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 11.19 18.83 19.5 19.5 0 0 1 5.19 12.83 19.79 19.79 0 0 1 2.09 4.18 2 2 0 0 1 4.08 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.69 2.81a2 2 0 0 1-.45 2.11L8.05 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.33 1.85.56 2.81.69A2 2 0 0 1 22 16.92z"/>
+            </svg>
+
+        </span>
+
+        <span>
+
+            +234 708 996 6188
+
+            <small>Call our office</small>
+
+        </span>
+
+    </a>
+
+
+    <!-- WhatsApp contact -->
+
+    <a
+        href="https://wa.me/2349064117645?text=Hello%20AMSCEL%20Property%20Limited.%20I%20would%20like%20to%20make%20an%20enquiry."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="contact-link"
+        title="Chat with AMSCEL on WhatsApp"
+    >
+
+        <span class="contact-icon">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+            >
+                <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.9 9.82 9.82 0 0 1 2.893 6.994c-.002 5.45-4.437 9.882-9.885 9.882M20.462 3.488A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/>
+            </svg>
+
+        </span>
+
+        <span>
+
+            +234 906 411 7645
+
+            <small>Chat on WhatsApp</small>
+
+        </span>
+
+    </a>
+
+
+    <!-- Gmail contact -->
+
+    <a
+        href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=amscelproperties%40gmail.com"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="contact-link"
+        title="Send email using Gmail"
+    >
+
+        <span class="contact-icon">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+            >
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="m2 6 10 7 10-7"/>
+            </svg>
+
+        </span>
+
+        <span>
+
+            amscelproperties@gmail.com
+
+            <small>Send email using Gmail</small>
+
+        </span>
+
+    </a>
+
+    <a
+        href="mailto:amscelproperties@gmail.com"
+        class="email-alternative"
+    >
+        Use another email application
+    </a>
+
+
+    <!-- Facebook page -->
+
+    <a
+        href="https://www.facebook.com/share/1EEnFzeh83/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="contact-link"
+        title="Visit AMSCEL on Facebook"
+    >
+
+        <span class="contact-icon">
+
+            <svg
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+            >
+                <path d="M24 12.073C24 5.405 18.627 0 12 0S0 5.405 0 12.073C0 18.099 4.388 23.094 10.125 24v-8.437H7.078v-3.49h3.047v-2.66c0-3.025 1.792-4.697 4.533-4.697 1.312 0 2.686.236 2.686.236v2.972h-1.513c-1.49 0-1.956.931-1.956 1.887v2.262h3.328l-.532 3.49h-2.796V24C19.612 23.094 24 18.099 24 12.073z"/>
+            </svg>
+
+        </span>
+
+        <span>
+
+            Amscel Properties LTD
+
+            <small>Follow us on Facebook</small>
+
+        </span>
+
+    </a>
+
+
+    <!-- Existing office page link -->
+
+    <a href="/offices/">
+        Our Offices
+    </a>
+
 </div>
 
 
@@ -117,6 +418,28 @@
 </div>
 
 </footer>
+
+
+<!-- Floating WhatsApp button -->
+
+<a
+    href="https://wa.me/2349064117645?text=Hello%20AMSCEL%20Property%20Limited.%20I%20would%20like%20to%20make%20an%20enquiry."
+    target="_blank"
+    rel="noopener noreferrer"
+    class="amscel-floating-whatsapp"
+    title="Chat with us on WhatsApp"
+    aria-label="Chat with AMSCEL on WhatsApp"
+>
+
+    <svg
+        viewBox="0 0 24 24"
+        fill="currentColor"
+        aria-hidden="true"
+    >
+        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.9 9.82 9.82 0 0 1 2.893 6.994c-.002 5.45-4.437 9.882-9.885 9.882M20.462 3.488A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/>
+    </svg>
+
+</a>
 
 </body>
 </html>

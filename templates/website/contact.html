@@ -4,6 +4,77 @@
 
 {% block content %}
 
+<style>
+
+    .amscel-contact-panel {
+        margin-top: 30px;
+        padding: 25px;
+        background: #10233f;
+        border-radius: 10px;
+        color: #ffffff;
+    }
+
+    .amscel-contact-panel h2,
+    .amscel-contact-panel p,
+    .amscel-contact-panel a,
+    .amscel-contact-panel span,
+    .amscel-contact-panel small {
+        color: #ffffff !important;
+    }
+
+    .amscel-contact-panel h2 {
+        margin-bottom: 15px;
+    }
+
+    .amscel-contact-panel .direct-contact-link {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 15px 0;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        text-decoration: none;
+        line-height: 1.6;
+        overflow-wrap: anywhere;
+    }
+
+    .amscel-contact-panel a:hover {
+        text-decoration: underline;
+    }
+
+    .amscel-contact-panel .direct-contact-icon {
+        width: 25px;
+        flex-shrink: 0;
+        font-size: 22px;
+        text-align: center;
+    }
+
+    .amscel-contact-panel small {
+        display: block;
+        font-size: 12px;
+    }
+
+    .amscel-contact-panel a:focus-visible {
+        outline: 2px solid #ffffff;
+        outline-offset: 4px;
+    }
+
+    .amscel-contact-panel .alternative-email {
+        display: block;
+        margin: 10px 0 10px 37px;
+        font-size: 12px;
+    }
+
+    @media (max-width: 600px) {
+
+        .amscel-contact-panel {
+            padding: 18px;
+        }
+
+    }
+
+</style>
+
+
 <section class="page-header">
     <div class="container">
         <h1>Contact Us</h1>
@@ -21,50 +92,222 @@
 
             {% csrf_token %}
 
-            <div class="form-group">
-                <label for="id_name">Full Name</label>
-                <input
-                    type="text"
-                    name="name"
-                    id="id_name"
-                    required
-                >
-            </div>
+            {{ form.non_field_errors }}
 
-            <div class="form-group">
-                <label for="id_phone">Phone Number</label>
-                <input
-                    type="text"
-                    name="phone"
-                    id="id_phone"
-                    required
-                >
-            </div>
+            {% for field in form %}
 
-            <div class="form-group">
-                <label for="id_email">Email Address</label>
-                <input
-                    type="email"
-                    name="email"
-                    id="id_email"
-                >
-            </div>
+                <div class="form-group">
 
-            <div class="form-group">
-                <label for="id_message">Message</label>
-                <textarea
-                    name="message"
-                    id="id_message"
-                    rows="6"
-                    required
-                ></textarea>
-            </div>
+                    {{ field.label_tag }}
+
+                    {{ field }}
+
+                    {% if field.errors %}
+                        <div style="color:#b91c1c;">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+
+                </div>
+
+            {% endfor %}
 
             <button type="submit" class="btn btn-primary">
                 Send Message
             </button>
 
         </form>
+
+
+        <!-- Official company contact information -->
+
+        <div class="amscel-contact-panel">
+
+            <h2>Our Official Contact Details</h2>
+
+            <p>
+                You can also reach our team directly
+                through any of the following channels.
+            </p>
+
+
+            <!-- Office address -->
+
+            <a
+                href="https://www.google.com/maps/dir/?api=1&amp;destination=Rock+of+Ages+Mall+Utako+Abuja+Nigeria"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="direct-contact-link"
+            >
+
+                <span class="direct-contact-icon"
+                      aria-hidden="true">
+
+                    <svg width="24" height="24"
+                         viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="2">
+                        <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                    </svg>
+
+                </span>
+
+                <span>
+
+                    <strong>Office Address</strong>
+
+                    <br>
+
+                    Suite 305/306, Rock of Ages Mall,
+                    Utako, Abuja, Nigeria, 900108.
+
+                    <small>Get Google Maps directions</small>
+
+                </span>
+
+            </a>
+
+
+            <!-- Direct telephone -->
+
+            <a
+                href="tel:+2347089966188"
+                class="direct-contact-link"
+            >
+
+                <span class="direct-contact-icon"
+                      aria-hidden="true">
+
+                    &#9742;&#65038;
+
+                </span>
+
+                <span>
+
+                    <strong>Call Our Office</strong>
+
+                    <br>
+
+                    +234 708 996 6188
+
+                    <small>Click to call</small>
+
+                </span>
+
+            </a>
+
+
+            <!-- WhatsApp -->
+
+            <a
+                href="https://wa.me/2349064117645?text=Hello%20AMSCEL%20Property%20Limited.%20I%20would%20like%20to%20make%20an%20enquiry."
+                target="_blank"
+                rel="noopener noreferrer"
+                class="direct-contact-link"
+            >
+
+                <span class="direct-contact-icon"
+                      aria-hidden="true">
+
+                    <svg
+                        viewBox="0 0 24 24"
+                        width="24"
+                        height="24"
+                        fill="currentColor"
+                    >
+                        <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479s1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.693.626.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.9 9.82 9.82 0 0 1 2.893 6.994c-.002 5.45-4.437 9.882-9.885 9.882M20.462 3.488A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413"/>
+                    </svg>
+
+                </span>
+
+                <span>
+
+                    <strong>WhatsApp</strong>
+
+                    <br>
+
+                    +234 906 411 7645
+
+                    <small>Click to chat with us</small>
+
+                </span>
+
+            </a>
+
+
+            <!-- Gmail -->
+
+            <a
+                href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=amscelproperties%40gmail.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="direct-contact-link"
+            >
+
+                <span class="direct-contact-icon"
+                      aria-hidden="true">
+
+                    &#9993;&#65038;
+
+                </span>
+
+                <span>
+
+                    <strong>Official Email</strong>
+
+                    <br>
+
+                    amscelproperties@gmail.com
+
+                    <small>Click to send a message using Gmail</small>
+
+                </span>
+
+            </a>
+
+            <a
+                href="mailto:amscelproperties@gmail.com"
+                class="alternative-email"
+            >
+
+                Use another email application
+
+            </a>
+
+
+            <!-- Facebook -->
+
+            <a
+                href="https://www.facebook.com/share/1EEnFzeh83/"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="direct-contact-link"
+            >
+
+                <span class="direct-contact-icon"
+                      aria-hidden="true">
+
+                    <strong>f</strong>
+
+                </span>
+
+                <span>
+
+                    <strong>Facebook</strong>
+
+                    <br>
+
+                    Amscel Properties LTD
+
+                    <small>Visit our official Facebook page</small>
+
+                </span>
+
+            </a>
+
+        </div>
 
     </div>
 
