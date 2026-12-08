@@ -50,4 +50,5 @@
 
 {% block nav-global %}
 {% if request.user.is_superuser %}<a href="{% url 'accounts:management_dashboard' %}">Management dashboard</a>{% endif %}
+{% if request.user.is_superuser or perms.accounts.view_officeexpense %}<a href="{% url 'accounts:expense_report' %}">Office expense reports</a>{% endif %}
 {% endblock %}

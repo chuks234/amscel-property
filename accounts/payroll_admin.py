@@ -1,3 +1,4 @@
+from .executive import executive
 from .payroll_recovery import recover_approved
 from django.contrib import admin
 from django import forms
@@ -32,7 +33,7 @@ def can_manage_payroll(request):
         and user.is_active
         and user.is_staff
         and (
-            user.is_superuser
+            executive(user)
             or user.groups.filter(
                 name="Accountant"
             ).exists()
@@ -149,6 +150,7 @@ class PayrollEntryInline(admin.TabularInline):
 
         return (
             can_manage_payroll(request)
+            and (request.user.is_superuser or not executive(request.user))
             and (
                 obj is None
                 or obj.status == "draft"
@@ -159,6 +161,7 @@ class PayrollEntryInline(admin.TabularInline):
 
         return (
             can_manage_payroll(request)
+            and (request.user.is_superuser or not executive(request.user))
             and (
                 obj is None
                 or obj.status == "draft"
@@ -169,6 +172,7 @@ class PayrollEntryInline(admin.TabularInline):
 
         return (
             can_manage_payroll(request)
+            and (request.user.is_superuser or not executive(request.user))
             and obj is not None
             and obj.status == "draft"
         )
@@ -271,7 +275,9 @@ class MonthlyPayrollAdmin(admin.ModelAdmin):
             "Download bank payment list (Excel)",
         )
 
-        if request.user.is_superuser:
+        if executive(request.user) and not request.user.is_superuser:
+            actions.pop("submit_payroll", None)
+        if executive(request.user):
 
             actions["approve_payroll"] = (
                 approve_payroll,
@@ -336,12 +342,13 @@ class MonthlyPayrollAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
 
-        return can_manage_payroll(request)
+        return can_manage_payroll(request) and (request.user.is_superuser or not executive(request.user))
 
     def has_change_permission(self, request, obj=None):
 
         return (
             can_manage_payroll(request)
+            and (request.user.is_superuser or not executive(request.user))
             and (
                 obj is None
                 or obj.status == "draft"

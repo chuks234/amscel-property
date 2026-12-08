@@ -1,3 +1,4 @@
+from .executive import executive
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 
@@ -217,15 +218,15 @@ class CompanyReviewAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
 
-        return request.user.is_superuser
+        return executive(request.user)
 
     def has_change_permission(self, request, obj=None):
 
-        return request.user.is_superuser
+        return executive(request.user)
 
     def has_delete_permission(self, request, obj=None):
 
-        return request.user.is_superuser
+        return executive(request.user)
 
 
 @admin.register(StaffBankDetails)
@@ -320,11 +321,11 @@ class StaffBankDetailsAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
 
-        return request.user.is_superuser
+        return executive(request.user)
 
     def has_change_permission(self, request, obj=None):
 
-        return request.user.is_superuser
+        return executive(request.user)
 
     def has_delete_permission(self, request, obj=None):
 
@@ -332,7 +333,7 @@ class StaffBankDetailsAdmin(admin.ModelAdmin):
 
     def get_fields(self, request, obj=None):
 
-        if request.user.is_superuser:
+        if executive(request.user):
 
             return [
                 "staff",
@@ -352,7 +353,7 @@ class StaffBankDetailsAdmin(admin.ModelAdmin):
 
     def get_readonly_fields(self, request, obj=None):
 
-        if request.user.is_superuser:
+        if executive(request.user):
 
             if obj:
 
@@ -441,3 +442,5 @@ class StaffAssessmentAdmin(admin.ModelAdmin):
         obj.assessor = request.user
         super().save_model(request, obj, form, change)
 from . import sales_admin
+
+from . import expense_admin

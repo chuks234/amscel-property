@@ -9,7 +9,7 @@ class SubmissionLimitMiddleware:
 
     def __call__(self, request):
         path = request.path_info
-        limits = {'/contact/': 8, '/rate-amscel/': 8, '/career/': 5, '/investment/': 5, '/account/register/': 5, '/account/login/': 15, '/admin/login/': 15, '/account/review/': 8}
+        limits = {'/assistant/': 60, '/contact/': 8, '/rate-amscel/': 8, '/career/': 5, '/investment/': 5, '/account/register/': 5, '/account/login/': 15, '/admin/login/': 15, '/account/review/': 8}
         limit = limits.get(path, 8 if path.startswith('/inspections/') else None)
         if request.method == 'POST' and limit is not None:
             identity = request.META.get('REMOTE_ADDR', 'unknown')

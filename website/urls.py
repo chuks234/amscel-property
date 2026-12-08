@@ -33,3 +33,5 @@ urlpatterns = [
     ),
 
 ]
+from .chat import chat
+urlpatterns += [path('assistant/',chat,name='amscel_chat')]

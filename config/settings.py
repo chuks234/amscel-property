@@ -2,6 +2,7 @@ from pathlib import Path
 import os
 import dj_database_url
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -13,25 +14,22 @@ load_dotenv(BASE_DIR / ".env")
 # SECURITY
 # ==========================================
 
-SECRET_KEY = os.getenv(
-    "SECRET_KEY",
-    "django-insecure-amscel-development-key-change-this"
-)
-
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
+SECRET_KEY = os.getenv("SECRET_KEY", "django-insecure-amscel-development-key-change-this")
 
-ALLOWED_HOSTS = [
-    host.strip()
-    for host in os.getenv(
-        "ALLOWED_HOSTS",
-        "127.0.0.1,localhost,amscel-property-production.up.railway.app"
-    ).split(",")
-    if host.strip()
-]
+def env_list(name, default=""):
+    return [item.strip() for item in os.getenv(name, default).split(",") if item.strip()]
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://amscel-property-production.up.railway.app",
-]
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "127.0.0.1,localhost" if DEBUG else "")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
+
+if not DEBUG:
+    if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 5 or SECRET_KEY.startswith("django-insecure-"):
+        raise ImproperlyConfigured("Set a strong production SECRET_KEY.")
+    if not ALLOWED_HOSTS or "*" in ALLOWED_HOSTS:
+        raise ImproperlyConfigured("Set explicit production ALLOWED_HOSTS.")
+    if not os.getenv("DATABASE_URL"):
+        raise ImproperlyConfigured("Set production DATABASE_URL.")
 
 
 # ==========================================
@@ -134,6 +132,9 @@ DATABASES = {
 }
 
 
+if not DEBUG and DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
+    raise ImproperlyConfigured("Production requires PostgreSQL.")
+
 # ==========================================
 # PASSWORD VALIDATION
 # ==========================================
@@ -187,7 +188,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 
 MEDIA_URL = "/media/"
 
-MEDIA_ROOT = BASE_DIR / "media"
+MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", str(BASE_DIR / "media")))
 
 
 # ==========================================
@@ -262,6 +263,9 @@ SESSION_COOKIE_SAMESITE = "Lax"
 # Production-only security settings
 
 if not DEBUG:
+    # Enable only behind a trusted proxy that overwrites this header.
+    if os.getenv("TRUST_PROXY_HTTPS", "false").lower() == "true":
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = True
 
     SESSION_COOKIE_SECURE = True
@@ -284,7 +288,7 @@ LOGIN_REDIRECT_URL = "/account/dashboard/"
 
 LOGOUT_REDIRECT_URL = "/"
 # Phase 23: private uploads outside public media
-PRIVATE_CV_ROOT = BASE_DIR / "private_uploads"
+PRIVATE_CV_ROOT = Path(os.getenv("PRIVATE_CV_ROOT", str(BASE_DIR / "private_uploads")))
 
 # Staff password recovery
 PASSWORD_RESET_TIMEOUT = 900

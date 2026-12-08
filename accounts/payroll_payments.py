@@ -1,3 +1,4 @@
+from .executive import executive
 from datetime import datetime, time
 
 from django import forms
@@ -59,7 +60,7 @@ def confirm_payroll_payment(
         not request.user.is_authenticated
         or not request.user.is_active
         or not request.user.is_staff
-        or not request.user.is_superuser
+        or not executive(request.user)
     ):
 
         raise PermissionDenied

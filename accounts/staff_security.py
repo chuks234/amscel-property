@@ -1,7 +1,9 @@
+from .executive import executive
 from django.contrib import admin
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group
 from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.forms import AdminPasswordChangeForm
+from django.contrib.auth.forms import AdminPasswordChangeForm, UserCreationForm
 from django import forms
 from .signals import STAFF_ROLES
 from django.db import transaction
@@ -46,13 +48,43 @@ class StaffAdminPasswordChangeForm(
         return user
 
 
+class ManagerCreationForm(UserCreationForm):
+    class Meta(UserCreationForm.Meta):
+        model = User
+        fields = ("username", "first_name", "last_name", "email", "groups")
+
 class AmscelUserAdmin(UserAdmin):
 
     change_password_form = (
         StaffAdminPasswordChangeForm
     )
 
+    def managed_target(self, request, obj):
+        return obj is None or (obj.pk != request.user.pk and obj.is_staff and not obj.is_superuser and not obj.groups.filter(name="General Manager").exists() and not obj.user_permissions.exists())
+
+    @transaction.atomic
+    def user_change_password(self, request, id, form_url=''):
+        if not request.user.is_superuser:
+            target = User.objects.select_for_update().filter(pk=id).first()
+            if target is None or not self.has_change_permission(request,target):
+                raise PermissionDenied
+        return super().user_change_password(request,id,form_url)
+
+    def get_fieldsets(self, request, obj=None):
+        if request.user.is_superuser:
+            return super().get_fieldsets(request,obj)
+        if obj is None:
+            return ((None, {"fields": ("username", "password1", "password2", "first_name", "last_name", "email", "groups")}),)
+        return ((None, {"fields": ("username", "first_name", "last_name", "email", "groups")}),)
+
+    def formfield_for_manytomany(self, db_field, request, **kwargs):
+        if db_field.name == "groups" and not request.user.is_superuser:
+            kwargs["queryset"] = Group.objects.filter(name__in=STAFF_ROLES).exclude(name="General Manager")
+        return super().formfield_for_manytomany(db_field,request,**kwargs)
+
     def get_form(self, request, obj=None, **kwargs):
+        if obj is None and not request.user.is_superuser:
+            kwargs["form"] = ManagerCreationForm
         base = super().get_form(request, obj, **kwargs)
         class RoleForm(base):
             def clean(self):
@@ -61,9 +93,9 @@ class AmscelUserAdmin(UserAdmin):
                 superuser = data.get('is_superuser', self.instance.is_superuser)
                 groups = data.get('groups')
                 perms = data.get('user_permissions')
-                if staff and not superuser and groups is not None:
+                if (staff or not request.user.is_superuser) and not superuser and groups is not None:
                     names = list(groups.values_list('name', flat=True))
-                    if len(names) != 1 or names[0] not in STAFF_ROLES or (perms is not None and perms.exists()):
+                    if len(names) != 1 or names[0] not in STAFF_ROLES or (not request.user.is_superuser and names[0] == "General Manager") or (perms is not None and perms.exists()):
                         raise forms.ValidationError('Assign exactly one staff department and no direct permissions.')
                 return data
         return RoleForm
@@ -72,6 +104,8 @@ class AmscelUserAdmin(UserAdmin):
 
         queryset = super().get_queryset(request)
 
+        if not request.user.is_superuser:
+            queryset = queryset.filter(is_staff=True,is_superuser=False).exclude(groups__name="General Manager").exclude(user_permissions__isnull=False)
         return queryset.exclude(
             Q(staff_profile__is_active=False)
             & Q(is_superuser=False)
@@ -80,13 +114,12 @@ class AmscelUserAdmin(UserAdmin):
     def has_module_permission(self, request):
 
         return (
-            request.user.is_active
-            and request.user.is_superuser
+            executive(request.user)
         )
 
     def has_view_permission(self, request, obj=None):
 
-        return self.has_module_permission(request)
+        return self.has_module_permission(request) and (request.user.is_superuser or self.managed_target(request,obj))
 
     def has_add_permission(self, request):
 
@@ -96,6 +129,9 @@ class AmscelUserAdmin(UserAdmin):
 
         if not self.has_module_permission(request):
 
+            return False
+
+        if not request.user.is_superuser and not self.managed_target(request,obj):
             return False
 
         if obj and not obj.is_superuser:
@@ -133,8 +169,14 @@ class AmscelUserAdmin(UserAdmin):
 
         raise PermissionDenied("Bulk user deletion is disabled.")
 
+    @transaction.atomic
     def save_model(self, request, obj, form, change):
 
+        if not request.user.is_superuser:
+            if not executive(request.user) or (change and not self.managed_target(request,User.objects.select_for_update().get(pk=obj.pk))):
+                raise PermissionDenied
+            obj.is_staff = True
+            obj.is_superuser = False
         if change and not obj.is_superuser:
 
             if StaffProfile.objects.filter(

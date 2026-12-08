@@ -466,3 +466,4 @@ class PayrollRecommendation(models.Model):
     created_at = models.DateTimeField(
         auto_now_add=True
     )
+from .expense_models import OfficeExpense, ChatFAQ

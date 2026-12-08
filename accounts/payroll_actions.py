@@ -1,3 +1,4 @@
+from .executive import executive
 from django.contrib import admin, messages
 from django.db import transaction
 from django.utils import timezone
@@ -17,7 +18,7 @@ def can_manage_payroll(request):
         user.is_active
         and user.is_staff
         and (
-            user.is_superuser
+            executive(user)
             or user.groups.filter(
                 name="Accountant"
             ).exists()
@@ -122,7 +123,7 @@ def validate_payroll(payroll, check_snapshot=False):
 )
 def submit_payroll(modeladmin, request, queryset):
 
-    if not can_manage_payroll(request):
+    if not can_manage_payroll(request) or (executive(request.user) and not request.user.is_superuser):
 
         return
 
@@ -207,7 +208,7 @@ def submit_payroll(modeladmin, request, queryset):
 )
 def approve_payroll(modeladmin, request, queryset):
 
-    if not request.user.is_superuser:
+    if not executive(request.user):
 
         return
 
@@ -258,11 +259,6 @@ def approve_payroll(modeladmin, request, queryset):
 
                 continue
 
-            from .management_views import fingerprint
-            from .models import PayrollRecommendation
-            if StaffProfile.objects.filter(is_active=True, user__is_active=True, user__is_staff=True, user__groups__name="General Manager").exists() and not PayrollRecommendation.objects.filter(payroll=payroll, fingerprint=fingerprint(payroll)).exists():
-                modeladmin.message_user(request, "Manager recommendation required for this payroll version.", messages.ERROR)
-                continue
             payroll.status = "approved"
             payroll.approved_by = request.user
             payroll.approved_at = timezone.now()
@@ -294,7 +290,7 @@ def approve_payroll(modeladmin, request, queryset):
 )
 def return_to_draft(modeladmin, request, queryset):
 
-    if not request.user.is_superuser:
+    if not executive(request.user):
 
         return
 
