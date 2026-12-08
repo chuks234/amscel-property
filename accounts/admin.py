@@ -64,22 +64,28 @@ class StaffProfileAdmin(admin.ModelAdmin):
             request.user.is_active
             and request.user.is_staff
             and request.user.groups.filter(
-                name="HR Officer"
+                name__in=["HR Officer", "General Manager"]
             ).exists()
         )
 
     def has_module_permission(self, request):
 
-        return (
-            request.user.is_superuser
-            or self.is_hr(request)
-        )
+        return self.has_view_permission(request)
 
     def has_view_permission(self, request, obj=None):
 
+        user = request.user
+
         return (
-            request.user.is_superuser
-            or self.is_hr(request)
+            user.is_authenticated
+            and user.is_active
+            and user.is_staff
+            and (
+                user.is_superuser
+                or user.groups.filter(
+                    name__in=["HR Officer", "General Manager", "Accountant"]
+                ).exists()
+            )
         )
 
     def has_add_permission(self, request):
@@ -200,7 +206,7 @@ class CompanyReviewAdmin(admin.ModelAdmin):
                 request.user.is_active
                 and request.user.is_staff
                 and request.user.groups.filter(
-                    name="Customer Care"
+                    name__in=["Customer Care", "General Manager"]
                 ).exists()
             )
         )
@@ -294,7 +300,7 @@ class StaffBankDetailsAdmin(admin.ModelAdmin):
             request.user.is_active
             and request.user.is_staff
             and request.user.groups.filter(
-                name="Accountant"
+                name__in=["Accountant", "General Manager"]
             ).exists()
         )
 
@@ -411,8 +417,13 @@ class StaffAssessmentAdmin(admin.ModelAdmin):
     list_display = ('staff', 'date', 'rating', 'assessor')
     readonly_fields = ('assessor', 'created_at')
 
+    def formfield_for_foreignkey(self, db_field, request, **kwargs):
+        if db_field.name == "staff":
+            kwargs["queryset"] = StaffProfile.objects.filter(is_active=True)
+        return super().formfield_for_foreignkey(db_field, request, **kwargs)
+
     def has_module_permission(self, request):
-        return request.user.is_active and request.user.is_superuser
+        return request.user.is_active and request.user.is_staff and (request.user.is_superuser or request.user.groups.filter(name="General Manager").exists())
 
     def has_view_permission(self, request, obj=None):
         return self.has_module_permission(request)
@@ -429,3 +440,4 @@ class StaffAssessmentAdmin(admin.ModelAdmin):
     def save_model(self, request, obj, form, change):
         obj.assessor = request.user
         super().save_model(request, obj, form, change)
+from . import sales_admin

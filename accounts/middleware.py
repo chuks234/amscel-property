@@ -103,4 +103,7 @@ class StaffPasswordMiddleware:
                         "accounts:staff_profile"
                     )
 
+        if user.is_authenticated and user.is_staff and not user.is_superuser and request.path_info == reverse('admin:index') and user.groups.filter(name__in=['General Manager','Sales Officer']).exists():
+            return redirect('accounts:management_dashboard')
+
         return self.get_response(request)

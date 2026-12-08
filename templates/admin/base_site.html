@@ -49,4 +49,5 @@
 
 
 {% block nav-global %}
+{% if request.user.is_superuser %}<a href="{% url 'accounts:management_dashboard' %}">Management dashboard</a>{% endif %}
 {% endblock %}

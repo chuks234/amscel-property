@@ -137,7 +137,6 @@ class StaffProfile(models.Model):
         return self.staff_id or "New employee"
 
 
-
 class StaffBankDetails(models.Model):
 
     staff = models.OneToOneField(
@@ -162,7 +161,6 @@ class StaffBankDetails(models.Model):
 
     def __str__(self):
         return str(self.staff)
-    from decimal import Decimal
 
 
 class MonthlyPayroll(models.Model):
@@ -317,7 +315,24 @@ class PayrollEntry(models.Model):
 
     @property
     def net_salary(self):
-        return self.salary + self.allowance - self.deduction
+        if self.salary is None:
+            return None
+
+        salary = self.salary
+
+        allowance = (
+            self.allowance
+            if self.allowance is not None
+            else Decimal("0.00")
+        )
+
+        deduction = (
+            self.deduction
+            if self.deduction is not None
+            else Decimal("0.00")
+        )
+
+        return salary + allowance - deduction
 
     class Meta:
         constraints = [
@@ -335,9 +350,119 @@ class PayrollEntry(models.Model):
 
 
 class StaffAssessment(models.Model):
-    staff = models.ForeignKey(StaffProfile, on_delete=models.PROTECT)
-    assessor = models.ForeignKey("auth.User", on_delete=models.PROTECT)
+
+    staff = models.ForeignKey(
+        StaffProfile,
+        on_delete=models.PROTECT
+    )
+
+    assessor = models.ForeignKey(
+        "auth.User",
+        on_delete=models.PROTECT
+    )
+
     date = models.DateField()
-    rating = models.PositiveSmallIntegerField(choices=[(i, str(i)) for i in range(1, 6)])
+
+    rating = models.PositiveSmallIntegerField(
+        choices=[(i, str(i)) for i in range(1, 6)]
+    )
+
     comments = models.TextField()
-    created_at = models.DateTimeField(auto_now_add=True)
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+
+class SalesLead(models.Model):
+
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT
+    )
+
+    name = models.CharField(max_length=150)
+
+    email = models.EmailField(blank=True)
+
+    phone = models.CharField(max_length=30)
+
+    property = models.ForeignKey(
+        "properties.Property",
+        on_delete=models.PROTECT
+    )
+
+    proposed_price = models.DecimalField(
+        max_digits=15,
+        decimal_places=2,
+        null=True,
+        blank=True,
+        validators=[
+            MinValueValidator(Decimal("0"))
+        ]
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=[
+            ("new", "New"),
+            ("followup", "Follow-up"),
+            ("inspection", "Inspection arranged"),
+            ("submitted", "Submitted for confirmation"),
+            ("closed", "Closed"),
+        ],
+        default="new"
+    )
+
+    inspection_at = models.DateTimeField(
+        null=True,
+        blank=True
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def __str__(self):
+        return self.name
+
+
+class SalesFollowup(models.Model):
+
+    lead = models.ForeignKey(
+        SalesLead,
+        on_delete=models.PROTECT,
+        related_name="followups"
+    )
+
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT
+    )
+
+    notes = models.TextField()
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+
+class PayrollRecommendation(models.Model):
+
+    payroll = models.ForeignKey(
+        MonthlyPayroll,
+        on_delete=models.PROTECT
+    )
+
+    reviewer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT
+    )
+
+    fingerprint = models.CharField(
+        max_length=64
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )

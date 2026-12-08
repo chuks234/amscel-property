@@ -68,3 +68,6 @@ urlpatterns += [
 
 from .staff_reset_urls import urlpatterns as staff_reset_patterns
 urlpatterns += staff_reset_patterns
+
+from . import management_views
+urlpatterns += [path('staff/management/',management_views.dashboard,name='management_dashboard'),path('staff/payroll/<int:pk>/review/',management_views.review,name='management_review')]

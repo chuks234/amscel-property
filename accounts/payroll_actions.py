@@ -31,10 +31,6 @@ def validate_payroll(payroll, check_snapshot=False):
         payroll.entries.select_for_update()
     )
 
-    if not entries:
-
-        return "No employees have been added."
-
     active_staff = set(
         StaffProfile.objects.filter(
             is_active=True
@@ -45,12 +41,26 @@ def validate_payroll(payroll, check_snapshot=False):
         entry.staff_id for entry in entries
     }
 
-    if active_staff != payroll_staff:
+    missing_ids = active_staff - payroll_staff
+    inactive_ids = payroll_staff - active_staff
 
-        return (
-            "Payroll must contain every active "
-            "employee and no inactive employees."
+    def employee_labels(ids):
+        return ", ".join(
+            f"{staff} ({staff.staff_id or staff.pk})"
+            for staff in StaffProfile.objects.filter(pk__in=ids).order_by(
+                "first_name", "last_name", "pk"
+            )
         )
+
+    problems = []
+    if missing_ids:
+        problems.append("Missing active employees: " + employee_labels(missing_ids))
+    if inactive_ids:
+        problems.append("Remove inactive employees: " + employee_labels(inactive_ids))
+    if problems:
+        return " | ".join(problems) + ". Open the draft payroll and correct the employee list."
+    if not entries:
+        return "No employees have been added."
 
     for entry in entries:
 
@@ -248,6 +258,11 @@ def approve_payroll(modeladmin, request, queryset):
 
                 continue
 
+            from .management_views import fingerprint
+            from .models import PayrollRecommendation
+            if StaffProfile.objects.filter(is_active=True, user__is_active=True, user__is_staff=True, user__groups__name="General Manager").exists() and not PayrollRecommendation.objects.filter(payroll=payroll, fingerprint=fingerprint(payroll)).exists():
+                modeladmin.message_user(request, "Manager recommendation required for this payroll version.", messages.ERROR)
+                continue
             payroll.status = "approved"
             payroll.approved_by = request.user
             payroll.approved_at = timezone.now()

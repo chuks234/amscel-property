@@ -8,6 +8,7 @@ from django.contrib.admin.utils import unquote
 from .models import (
     MonthlyPayroll,
     PayrollEntry,
+    PayrollRecommendation,
     StaffProfile,
 )
 
@@ -92,7 +93,38 @@ class PayrollEntryInline(admin.TabularInline):
 
     form = PayrollEntryForm
 
-    extra = 1
+    extra = 0
+
+    def missing_staff_ids(self, obj=None):
+        staff = StaffProfile.objects.filter(is_active=True)
+        if obj and obj.pk:
+            staff = staff.exclude(pk__in=obj.entries.values_list("staff_id", flat=True))
+        return list(staff.order_by("first_name", "last_name", "pk").values_list("pk", flat=True))
+
+    def get_extra(self, request, obj=None, **kwargs):
+        if obj and obj.status != "draft":
+            return 0
+        return len(self.missing_staff_ids(obj))
+
+    def get_formset(self, request, obj=None, **kwargs):
+        base = super().get_formset(request, obj, **kwargs)
+        if not can_manage_payroll(request) or (obj and obj.status != "draft"):
+            return base
+
+        missing = self.missing_staff_ids(obj)
+
+        class PrefilledPayrollFormSet(base):
+            def __init__(self, *args, **kwargs):
+                kwargs.setdefault("initial", [{"staff": pk} for pk in missing])
+                super().__init__(*args, **kwargs)
+
+            def _construct_form(self, i, **kwargs):
+                form = super()._construct_form(i, **kwargs)
+                if self.initial_form_count() <= i < self.initial_form_count() + len(missing):
+                    form.empty_permitted = False
+                return form
+
+        return PrefilledPayrollFormSet
 
     can_delete = True
 
@@ -317,8 +349,62 @@ class MonthlyPayrollAdmin(admin.ModelAdmin):
         )
 
     def has_delete_permission(self, request, obj=None):
+        user = request.user
+        return (
+            user.is_authenticated
+            and user.is_active
+            and user.is_staff
+            and user.is_superuser
+        )
 
-        return False
+    def get_deleted_objects(self, objs, request):
+        # The normal collector blocks deletion because these two
+        # payroll-owned relations deliberately use PROTECT.
+        # Show them explicitly on the confirmation page instead.
+        deleted = []
+        counts = {"Monthly payrolls": 0, "Payroll entries": 0,
+                  "Payroll recommendations": 0}
+        protected = []
+        for obj in objs:
+            if not self.has_delete_permission(request, obj):
+                protected.append(str(obj))
+                continue
+            entries = list(obj.entries.select_related("staff"))
+            recommendations = list(PayrollRecommendation.objects.filter(payroll=obj))
+            deleted.extend([
+                str(obj),
+                [f"Salary entry: {entry.staff}" for entry in entries]
+                + [f"Manager recommendation #{item.pk}" for item in recommendations],
+            ])
+            counts["Monthly payrolls"] += 1
+            counts["Payroll entries"] += len(entries)
+            counts["Payroll recommendations"] += len(recommendations)
+        return deleted, counts, set(), protected
+
+    @transaction.atomic
+    def delete_view(self, request, object_id, extra_context=None):
+        if request.method == "POST":
+            if not self.has_delete_permission(request):
+                raise PermissionDenied
+            payroll = MonthlyPayroll.objects.select_for_update().filter(
+                pk=unquote(object_id)
+            ).first()
+            if payroll is not None and not self.has_delete_permission(request, payroll):
+                raise PermissionDenied("Only the CEO can delete payrolls.")
+        return super().delete_view(request, object_id, extra_context)
+
+    @transaction.atomic
+    def delete_model(self, request, obj):
+        payroll = MonthlyPayroll.objects.select_for_update().get(pk=obj.pk)
+        if not self.has_delete_permission(request, payroll):
+            raise PermissionDenied("Only the CEO can delete payrolls.")
+        PayrollRecommendation.objects.filter(payroll=payroll).delete()
+        payroll.entries.all().delete()
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+        # Bulk deletion remains disabled, including direct calls.
+        raise PermissionDenied("Open each payroll to delete it individually.")
 
     def get_readonly_fields(self, request, obj=None):
 

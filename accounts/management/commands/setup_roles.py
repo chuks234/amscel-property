@@ -71,6 +71,13 @@ class Command(BaseCommand):
             },
         }
 
+        roles["General Manager"] = {
+            key: ["view"] for role in roles.values() for key in role
+        }
+        for key in ("properties.property", "properties.propertyimage", "properties.propertyvideo", "careers.careerposition", "careers.careersetting", "offices.office"):
+            roles["General Manager"][key] = ["view", "add", "change"]
+        roles["General Manager"]["accounts.saleslead"] = ["view"]
+        roles["Sales Officer"] = {"accounts.saleslead": ["view", "add", "change"], "properties.property": ["view"]}
         for role_name, models in roles.items():
 
             group, created = Group.objects.get_or_create(

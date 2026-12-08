@@ -78,7 +78,7 @@ from .models import CareerApplication
 @never_cache
 def private_cv(request, pk):
     user = request.user
-    if not (user.is_active and user.is_staff and (user.is_superuser or (user.groups.filter(name="HR Officer").exists() and user.has_perm("careers.view_careerapplication")))):
+    if not (user.is_active and user.is_staff and (user.is_superuser or (user.groups.filter(name__in=["HR Officer", "General Manager"]).exists() and user.has_perm("careers.view_careerapplication")))):
         raise PermissionDenied
     obj = get_object_or_404(CareerApplication, pk=pk)
     try:

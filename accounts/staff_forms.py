@@ -51,7 +51,8 @@ class StaffPersonalForm(forms.ModelForm):
 
         for field in required_fields:
 
-            self.fields[field].required = True
+            if field in self.fields:
+                self.fields[field].required = True
 
 
 class StaffBankForm(forms.ModelForm):

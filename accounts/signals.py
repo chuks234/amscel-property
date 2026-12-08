@@ -7,6 +7,8 @@ from .models import StaffProfile
 
 
 STAFF_ROLES = {
+    "General Manager": "Management",
+    "Sales Officer": "Sales",
     "HR Officer": "Human Resources",
     "IT Officer": "Information Technology",
     "Accountant": "Accounts",

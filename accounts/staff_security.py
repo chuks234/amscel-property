@@ -111,7 +111,27 @@ class AmscelUserAdmin(UserAdmin):
 
     def has_delete_permission(self, request, obj=None):
 
-        return False
+        user = request.user
+        return (
+            user.is_authenticated
+            and user.is_active
+            and user.is_staff
+            and user.is_superuser
+            and (obj is None or obj.pk != user.pk)
+        )
+
+    @transaction.atomic
+    def delete_model(self, request, obj):
+
+        if not self.has_delete_permission(request, obj):
+            raise PermissionDenied("You cannot delete this account.")
+
+        # Keep employee profiles and Django's protected relationships.
+        super().delete_model(request, obj)
+
+    def delete_queryset(self, request, queryset):
+
+        raise PermissionDenied("Bulk user deletion is disabled.")
 
     def save_model(self, request, obj, form, change):
 
