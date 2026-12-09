@@ -79,11 +79,13 @@ class Command(BaseCommand):
         roles["General Manager"]["accounts.saleslead"] = ["view"]
         roles["Sales Officer"] = {"accounts.saleslead": ["view", "add", "change"], "properties.property": ["view"]}
         roles["Accountant"]["accounts.officeexpense"] = ["view", "add", "change"]
-        roles["General Manager"]["accounts.officeexpense"] = ["view"]
+        roles["General Manager"]["accounts.officeexpense"] = ["view", "add", "change"]
         roles["Customer Care"]["accounts.chatfaq"] = ["view", "add", "change"]
         for key in ("properties.property", "properties.propertyimage", "properties.propertyvideo", "website.companyleadership", "offices.office", "careers.careerposition", "careers.careerapplication", "enquiries.enquiry", "inspections.inspection", "website.companyreview", "accounts.companyreview", "accounts.chatfaq", "accounts.saleslead", "accounts.salesfollowup"):
             roles["General Manager"][key] = ["view", "add", "change", "delete"]
         roles["General Manager"]["auth.user"] = ["view", "add", "change"]
+        for name in ("HR Officer", "General Manager", "Accountant"):
+            roles[name]["accounts.officedocument"] = ["view"]
         for role_name, models in roles.items():
 
             group, created = Group.objects.get_or_create(

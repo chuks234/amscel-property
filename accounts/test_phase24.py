@@ -29,9 +29,9 @@ class Phase24Tests(TestCase):
         self.client.force_login(self.hr)
         self.assertEqual(self.client.get(url,{'format':'pdf'}).status_code,403)
         self.assertEqual(self.client.get(reverse('accounts:expense_receipt',args=[self.expense.pk])).status_code,403)
-    def test_manager_cannot_add(self):
+    def test_manager_can_add(self):
         self.client.force_login(self.manager)
-        self.assertEqual(self.client.get(reverse('admin:accounts_officeexpense_add')).status_code,403)
+        self.assertEqual(self.client.get(reverse('admin:accounts_officeexpense_add')).status_code,200)
     def test_chat_public_listings(self):
         response=self.client.post(reverse('amscel_chat'),{'question':'land'})
         self.assertContains(response,'Public land')

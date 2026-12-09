@@ -74,3 +74,16 @@ urlpatterns += [path('staff/management/',management_views.dashboard,name='manage
 
 from . import expense_views
 urlpatterns += [path('staff/expenses/',expense_views.report,name='expense_report'),path('staff/expenses/receipt/<int:pk>/',expense_views.receipt,name='expense_receipt')]
+
+from . import document_views
+urlpatterns += [
+    path('staff/documents/',document_views.documents,name='documents'),
+    path('staff/documents/create/',document_views.create,name='document_create'),
+    path('staff/documents/settings/',document_views.settings_view,name='document_settings'),
+    path('staff/documents/<int:pk>/',document_views.documents,name='document_detail'),
+    path('staff/documents/<int:pk>/<str:fmt>/',document_views.download,name='document_download'),
+]
+
+urlpatterns += [path('staff/letterheads/',document_views.documents,{'kind':'letter'},name='letterheads'),path('staff/offers/',document_views.documents,{'kind':'offer'},name='offers')]
+
+urlpatterns += [path('staff/expenses/archive/',expense_views.archive_audit,name='expense_archive')]

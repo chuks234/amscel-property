@@ -1,3 +1,4 @@
+from django.urls import reverse
 from datetime import date
 from decimal import Decimal
 from io import BytesIO
@@ -8,7 +9,14 @@ from django.http import FileResponse, HttpResponse, Http404
 from django.shortcuts import render, get_object_or_404
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.csrf import csrf_protect
+from django.contrib import messages
+from django.shortcuts import redirect
+from django.contrib.admin.models import LogEntry
+from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
+from .expense_models import ExpenseAuditArchive
 from .management_views import role
 from .expense_models import OfficeExpense
 
@@ -16,7 +24,7 @@ def can_view(user):
     return role(user,'Accountant') or role(user,'General Manager')
 
 def can_edit(user):
-    return role(user,'Accountant')
+    return can_view(user)
 
 @never_cache
 @require_GET
@@ -85,8 +93,13 @@ def report(request):
     if role(request.user,'General Manager'):
         from django.contrib.admin.models import LogEntry
         from django.contrib.contenttypes.models import ContentType
-        audit = LogEntry.objects.filter(content_type=ContentType.objects.get_for_model(OfficeExpense)).select_related('user').order_by('-action_time')[:100]
-    return render(request,'accounts/expense_report.html',{**admin.site.each_context(request),'title':'Office expense report','rows':rows,'total':total,'categories':categories.items(),'period':period,'start':start,'end':end,'audit':audit})
+        audit = expense_logs()
+        if is_ceo(request.user) and request.GET.get('archived') == '1':
+            audit = audit.filter(pk__in=ExpenseAuditArchive.objects.values('log_id'))
+        else:
+            audit = audit.exclude(pk__in=ExpenseAuditArchive.objects.values('log_id'))
+        audit = audit[:100]
+    return render(request,'accounts/expense_report.html',{**admin.site.each_context(request),'title':'Office expense report','rows':rows,'total':total,'categories':categories.items(),'period':period,'start':start,'end':end,'audit':audit,'can_edit_expense':can_edit(request.user),'ceo':is_ceo(request.user),'show_archived':is_ceo(request.user) and request.GET.get('archived') == '1'})
 
 @never_cache
 @require_GET
@@ -97,3 +110,42 @@ def receipt(request,pk):
     try: f=obj.receipt.open('rb')
     except FileNotFoundError: raise Http404
     return FileResponse(f,as_attachment=True,filename=obj.receipt.name.rsplit('/',1)[-1],content_type='application/octet-stream')
+
+
+def is_ceo(user):
+    return user.is_authenticated and user.is_active and user.is_staff and user.is_superuser
+
+def expense_logs():
+    return LogEntry.objects.filter(content_type=ContentType.objects.get_for_model(OfficeExpense)).select_related('user').order_by('-action_time')
+
+@never_cache
+@require_POST
+@csrf_protect
+def archive_audit(request):
+    if not is_ceo(request.user):
+        raise PermissionDenied
+    archived = request.POST.get('archived') == '1'
+    destination = reverse('accounts:expense_report') + ('?archived=1' if archived else '')
+    action = request.POST.get('action', 'archive')
+    if action not in ('archive', 'delete') or (archived and action == 'archive'):
+        return HttpResponse('Invalid action.', status=400)
+    if request.POST.get('confirm') != 'yes':
+        messages.error(request, 'Confirm the action first.')
+        return redirect(destination)
+    target = request.POST.get('log_id', '')
+    if target != 'all' and (not target.isascii() or not target.isdigit() or len(target)>18):
+        return HttpResponse('Invalid audit record.', status=400)
+    with transaction.atomic():
+        logs = expense_logs().select_related(None).select_for_update().order_by('pk')
+        markers = ExpenseAuditArchive.objects.values('log_id')
+        logs = logs.filter(pk__in=markers) if archived else logs.exclude(pk__in=markers)
+        if target != 'all':
+            logs = logs.filter(pk=int(target))
+        ids = list(logs.values_list('pk', flat=True))
+        if action == 'archive':
+            ExpenseAuditArchive.objects.bulk_create([ExpenseAuditArchive(log_id=i, archived_by=request.user) for i in ids], ignore_conflicts=True)
+        else:
+            ExpenseAuditArchive.objects.filter(log_id__in=ids).delete()
+            expense_logs().filter(pk__in=ids).delete()
+    messages.success(request, f'{len(ids)} expense audit entries ' + ('archived.' if action == 'archive' else 'permanently deleted.'))
+    return redirect(destination)

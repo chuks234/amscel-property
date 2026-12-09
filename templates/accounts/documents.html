@@ -1,0 +1,28 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<p><a href="{% url 'accounts:documents' %}">Company documents</a> | <a href="{% url 'accounts:letterheads' %}">Letterhead generator</a>{% if offers %} | <a href="{% url 'accounts:offers' %}">Employment offers</a>{% endif %}{% if executive %} | <a href="{% url 'accounts:document_settings' %}">Letterhead and signature settings</a>{% endif %}</p>
+{% if config %}
+<h2>Company defaults</h2><form method="post">{% csrf_token %}{% for key,value in config.items %}<p><label>{{ key }}<br><textarea name="{{ key }}" rows="3" cols="65">{{ value }}</textarea></label></p>{% endfor %}<p>Password <input type="password" name="password" required></p><button>Save defaults</button></form>
+<h2>Upload your own signature</h2><form method="post" enctype="multipart/form-data">{% csrf_token %}<input type="file" name="signature" accept="image/png,image/jpeg" required><input type="password" name="password" required placeholder="Confirm password"><button>Save signature</button></form>
+{% elif doc %}
+<h2>{{ doc.kind }} — {{ doc.status }}</h2><p>Reference: {{ doc.reference }}</p>
+{% if form %}<form method="post">{% csrf_token %}{{ form.as_p }}{% if doc.kind == "offer" %}<p>For confirmed employment, remove any custom probation wording from the introduction and conditions. Save before submitting.</p>{% endif %}<button name="action" value="save">Save changes</button></form>{% endif %}
+<p><a href="{% url 'accounts:document_download' doc.pk 'pdf' %}">Download PDF / print preview</a>{% if doc.kind == 'letter' %} | <a href="{% url 'accounts:document_download' doc.pk 'docx' %}">Download Word</a>{% endif %}</p>
+{% if doc.kind == "offer" %}{% if doc.status == 'draft' or doc.status == 'returned' %}<form method="post">{% csrf_token %}<button name="action" value="submit">Submit saved document for approval</button></form>{% endif %}{% endif %}
+{% if executive %}<p>Signature: {% if has_signature %}Registered{% else %}Not registered — upload in settings{% endif %}</p>{% if doc.status == 'pending' or doc.status == 'draft' or doc.status == 'returned' %}<form method="post">{% csrf_token %}<p><input type="password" name="password" placeholder="Confirm password"><input name="reason" placeholder="Reason (required for own document)"></p><button name="action" value="approve">{% if doc.kind == "letter" %}Sign saved letter (optional){% else %}Approve and sign saved offer{% endif %}</button>{% if doc.status == 'pending' %}<button name="action" value="return">Return for correction</button>{% endif %}</form>{% endif %}{% endif %}
+{% if doc.kind == "letter" or doc.status == 'approved' or doc.status == 'sent' %}<form method="post">{% csrf_token %}<button name="action" value="send">Email document to {{ doc.data.email }}</button></form>{% endif %}
+{% if can_delete %}<form method="post" onsubmit="return confirm('Permanently delete this document?')">{% csrf_token %}<button name="action" value="delete">Delete document</button></form>{% endif %}
+<h3>History</h3>{% for e in doc.history %}<p>{{ e.time }} — {{ e.actor }} — {{ e.action }} {{ e.reason }}</p>{% endfor %}
+{% else %}
+{% if not section %}<h2>Choose a document generator</h2><p><a href="{% url 'accounts:letterheads' %}">Company letterhead generator</a></p>{% if offers %}<p><a href="{% url 'accounts:offers' %}">Employment offer generator</a></p>{% endif %}{% elif section == 'letter' %}
+<h2>Company letterhead generator</h2><p>No approval required. Company information is filled automatically.</p><form method="post" action="{% url 'accounts:document_create' %}">{% csrf_token %}<input type="hidden" name="kind" value="letter"><p><label>Signature designation <select name="signature_designation"><option value="both">CEO / General Manager</option><option value="ceo">CEO</option><option value="gm">General Manager</option><option value="authorised">Authorised Signatory</option><option value="none">No signature section</option></select></label></p><p><label><input type="checkbox" name="watermark"> Logo watermark (PDF)</label></p><button name="format" value="pdf">Generate blank A4 PDF</button> <button name="format" value="docx">Generate blank Word</button> <button>Write official letter</button></form>
+{% elif section == 'offer' %}<h2>Employment offer generator</h2><form method="post" action="{% url 'accounts:document_create' %}">{% csrf_token %}<select name="employee" required><option value="">Select employee</option>{% for e in employees %}<option value="{{ e.pk }}">{{ e }}</option>{% endfor %}</select><button name="kind" value="offer">New offer</button></form>{% endif %}
+<h2>Saved documents</h2>
+<div style="overflow-x:auto"><table style="width:100%"><thead><tr><th>Document</th><th>Status</th><th>Created</th><th>Actions</th></tr></thead><tbody>
+{% for item in docs %}{% with d=item.doc %}<tr><td>{{ d.kind }} — {{ d.data.recipient|default:'Blank letterhead' }}</td><td>{{ d.status }}</td><td>{{ d.created }}</td><td>
+<a href="{% url 'accounts:document_detail' d.pk %}">{% if d.status == 'draft' or d.status == 'returned' %}Edit Draft{% else %}View Document{% endif %}</a>
+{% if item.can_delete %}<form method="post" action="{% url 'accounts:document_detail' d.pk %}" style="display:inline-block;margin-left:12px" onsubmit="return confirm('Permanently delete this document? This cannot be undone.')">{% csrf_token %}<button type="submit" name="action" value="delete" style="background:#a12626;color:white;padding:6px 12px">{% if d.status == 'draft' or d.status == 'returned' %}Delete Draft{% else %}Delete Document{% endif %}</button></form>{% endif %}
+</td></tr>{% endwith %}{% empty %}<tr><td colspan="4">No documents yet.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+{% endblock %}
