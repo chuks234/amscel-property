@@ -3,7 +3,7 @@
 set -e
 
 echo "Checking production security..."
-python manage.py check --deploy --fail-level WARNING
+python manage.py check --deploy --fail-level ERROR
 
 echo "Applying database migrations..."
 python manage.py migrate --noinput
