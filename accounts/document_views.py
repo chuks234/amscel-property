@@ -36,6 +36,9 @@ class LetterForm(forms.Form):
     employment_type=forms.CharField(max_length=150,required=False)
     commencement=forms.DateField(required=False,widget=forms.DateInput(attrs={'type':'date'}))
     remuneration=forms.DecimalField(required=False,min_value=0,max_digits=14,decimal_places=2)
+    commission_applicable=forms.BooleanField(required=False,label='Commission applicable')
+    commission_percentage=forms.DecimalField(required=False,min_value=0,max_value=100,max_digits=5,decimal_places=2,label='Commission percentage (%)')
+    commission_terms=forms.CharField(required=False,max_length=2000,widget=forms.Textarea,label='Commission conditions',help_text='Specify the eligible sales, calculation basis and payment conditions.')
     employment_status=forms.ChoiceField(choices=[("confirmed","Confirmed employment — no probation"),("probation","Subject to probation")],required=False)
     introduction=forms.CharField(required=False,max_length=2000,widget=forms.Textarea)
     closing=forms.CharField(required=False,max_length=2000,widget=forms.Textarea)
@@ -50,10 +53,18 @@ class LetterForm(forms.Form):
             for k in ('recipient','position','department','employment_type','commencement','remuneration'): self.fields[k].required=True
             self.fields.pop('body')
         else:
-            for k in ('position','department','employment_type','commencement','remuneration','probation','terms','employment_status','introduction','closing'): self.fields.pop(k)
+            for k in ('position','department','employment_type','commencement','remuneration','probation','terms','employment_status','introduction','closing','commission_applicable','commission_percentage','commission_terms'): self.fields.pop(k)
     def clean(self):
         d=super().clean()
         if 'employment_status' in self.fields:
+            if d.get('commission_applicable'):
+                if d.get('commission_percentage') is None or d['commission_percentage'] <= 0:
+                    self.add_error('commission_percentage','Enter a commission percentage greater than zero and no more than 100.')
+                if not d.get('commission_terms'):
+                    self.add_error('commission_terms','Enter the commission calculation and payment conditions.')
+            else:
+                d['commission_percentage']=None
+                d['commission_terms']=''
             status=d.get('employment_status') or ('probation' if d.get('probation') else 'confirmed')
             d['employment_status']=status
             if status=='confirmed':
@@ -85,7 +96,7 @@ def content(d):
         if d.get(k) not in (None,''): lines.extend(([label+':'] if label else [])+str(d[k]).splitlines())
     return lines
 
-def pdf_bytes(doc, signature=None, signer=''):
+def pdf_bytes(doc, signature=None, signer='', designation='', signing_date=''):
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image
     from reportlab.lib.styles import getSampleStyleSheet
     from reportlab.lib.pagesizes import A4
@@ -129,6 +140,10 @@ def pdf_bytes(doc, signature=None, signer=''):
             if key=='commencement': val=date.fromisoformat(str(val)).strftime('%d %B %Y')
             if key=='remuneration': val=f'{Decimal(str(val)):,.2f}'
             story.append(Paragraph('<b>'+label+':</b> '+escape(str(val)),styles['BodyText']))
+            if key=='remuneration' and d.get('commission_applicable') and d.get('commission_percentage') not in (None,''):
+                rate=format(Decimal(str(d['commission_percentage'])).normalize(),'f')
+                story.append(Paragraph('<b>Commission:</b> '+escape(rate)+'%',styles['BodyText']))
+                if d.get('commission_terms'): para(d['commission_terms'])
         para('Terms and conditions','Heading2')
         terms=[x.strip() for x in d.get('terms','').splitlines() if x.strip() and not (status=='confirmed' and x.strip().lower().startswith('probation:'))]
         for i,line in enumerate(terms,1): para(f'{i}. {line}')
@@ -138,7 +153,8 @@ def pdf_bytes(doc, signature=None, signer=''):
         for line in content(d):
             if line.strip(): para(line)
     if signature:
-        story.extend([Spacer(1,12),Image(BytesIO(signature),width=110,height=45,kind='proportional'),Paragraph(escape(signer),styles['Normal']),Paragraph('For AMSCEL Property Limited',styles['Normal'])])
+        from reportlab.platypus import KeepTogether
+        story.append(KeepTogether([Spacer(1,12),Paragraph('For AMSCEL Property Limited',styles['Normal']),Image(BytesIO(signature),width=110,height=45,kind='proportional'),Paragraph('<b>'+escape(signer)+'</b>',styles['Normal']),Paragraph(escape(designation),styles['Normal']),Paragraph('Date: '+escape(signing_date),styles['Normal'])]))
     if doc.kind=='offer':
         para('Employee acceptance','Heading2'); para('I accept the offer and the terms stated in this letter.'); para('Name: ______________________________'); para('Signature: _____________________ Date: __________')
     if doc.kind=='letter' and not signature and dict(SIGNERS).get(d.get('signature_designation','both')):
@@ -182,7 +198,15 @@ def documents(r,pk=None,kind=None):
             sig=ExecutiveSignature.objects.filter(user=r.user).first()
             if not sig:
                 messages.error(r,'Upload your own signature in settings before signing.'); return redirect('accounts:document_detail',pk=pk)
-            doc.pdf=pdf_bytes(doc,bytes(sig.image),(r.user.get_full_name() or r.user.get_username())+' — '+('CEO' if r.user.is_superuser else 'General Manager')+' — '+str(timezone.localdate())); doc.status='approved'; event(doc,r.user,'approved',reason)
+            profile=StaffProfile.objects.filter(user=r.user).first()
+            name=' '.join(part.strip() for part in (profile.first_name,profile.middle_name,profile.last_name) if part.strip()) if profile and profile.first_name.strip() and profile.last_name.strip() else ''
+            if not name and r.user.first_name.strip() and r.user.last_name.strip():
+                name=r.user.get_full_name().strip()
+            if not name:
+                messages.error(r,'Complete your first and last name in your staff profile or user account before signing.'); return redirect('accounts:document_detail',pk=pk)
+            designation='Chief Executive Officer' if r.user.is_superuser else 'General Manager'
+            doc.data={k:str(v) if v is not None and not isinstance(v,(str,bool)) else v for k,v in form.cleaned_data.items()}
+            doc.pdf=pdf_bytes(doc,bytes(sig.image),name,designation,timezone.localdate().strftime('%d %B %Y')); doc.status='approved'; event(doc,r.user,'approved',reason)
         elif action=='return' and executive(r.user) and doc.status=='pending': doc.status='returned'; event(doc,r.user,'returned',r.POST.get('reason','')[:500])
         elif action=='send' and ((doc.kind=='letter' and doc.status in ('draft','returned','pending','approved','sent')) or (doc.kind=='offer' and doc.status in ('approved','sent') and doc.pdf)) and doc.data.get('email'):
             mail=EmailMessage('Offer of employment – AMSCEL' if doc.kind=='offer' else 'Official correspondence – AMSCEL', 'Please find the document attached.',settings.DEFAULT_FROM_EMAIL,[doc.data['email']]); mail.attach('AMSCEL-'+doc.kind+'.pdf',bytes(doc.pdf) if doc.pdf else pdf_bytes(doc),'application/pdf')
