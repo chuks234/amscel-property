@@ -35,3 +35,6 @@ urlpatterns = [
 ]
 from .chat import chat
 urlpatterns += [path('assistant/',chat,name='amscel_chat')]
+
+from .search import search
+urlpatterns += [path('search/',search,name='site_search')]

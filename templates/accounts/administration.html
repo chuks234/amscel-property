@@ -1,0 +1,21 @@
+{% extends 'admin/base_site.html' %}
+{% block content %}
+<style>
+.admin-record-form {max-width:760px;margin:20px 0;padding:20px;border:1px solid var(--border-color,#ccc);border-radius:8px}
+.admin-record-form p {display:flex;flex-direction:column;gap:6px;margin:0 0 16px}
+.admin-record-form label {font-weight:600}
+.admin-record-form input,.admin-record-form select,.admin-record-form textarea {box-sizing:border-box;width:100%;max-width:100%;padding:9px;min-height:38px}
+.admin-record-form select[multiple] {min-height:150px}
+.admin-record-form textarea {min-height:100px}
+.admin-record-form button {padding:10px 18px}
+.admin-record-table {overflow-x:auto;margin:12px 0}.admin-record-table table {width:100%}
+</style>
+<p><a href="{% url 'accounts:administration_kind' 'record' %}">Administrative records</a> | <a href="{% url 'accounts:administration_kind' 'meeting' %}">Staff meetings</a> | <a href="{% url 'accounts:letterheads' %}">Company letterheads</a></p>
+{% if kind == 'record' %}<p><a href="?export=csv">Download administrative report (CSV)</a></p>{% endif %}
+<details open><summary>Records and status</summary><div class="admin-record-table"><table><thead><tr><th>Title</th><th>Status</th><th>Updated</th></tr></thead><tbody>{% for row in rows %}<tr><td><a href="{% url 'accounts:administration_detail' kind row.pk %}">{{ row }}</a></td><td>{{ row.status }}</td><td>{{ row.updated }}</td></tr>{% empty %}<tr><td colspan="3">No records yet.</td></tr>{% endfor %}</tbody></table></div></details>
+{% if obj %}<h2>{{ obj }}</h2><p>Status: {{ obj.status }}</p><p>{{ obj.details }}{{ obj.agenda }}</p>{% if kind == 'meeting' %}<p>{{ obj.starts }} — {{ obj.venue }}</p><p>{{ obj.message }}</p><h3>Recipient email status</h3><div class="admin-record-table"><table><thead><tr><th>Recipient</th><th>Status</th></tr></thead><tbody>{% for recipient in delivery_rows %}<tr><td>{{ recipient.email }}</td><td>{{ recipient.status }}</td></tr>{% endfor %}</tbody></table></div>{% endif %}{% endif %}
+{% if not obj or obj.status == 'draft' or obj.status == 'returned' %}<form class="admin-record-form" method="post">{% csrf_token %}{{ form.as_p }}<button name="action" value="save">Save draft</button></form>{% endif %}
+{% if obj %}<form method="post">{% csrf_token %}{% if obj.status == 'draft' or obj.status == 'returned' %}<button name="action" value="submit">Submit for approval</button>{% endif %}{% if executive and obj.status == 'pending' %}<button name="action" value="approve">Approve</button> <button name="action" value="return">Return for changes</button> <button name="action" value="reject">Reject</button>{% endif %}{% if kind == 'meeting' %}{% if obj.status == 'approved' or obj.status == 'partial' %}<button name="action" value="send">Send / retry failed invitations</button>{% if obj.status == 'partial' %}<p><label><input type="checkbox" name="retry_uncertain" value="yes"> I checked unconfirmed recipients and accept the risk of duplicate email if retrying them.</label></p>{% endif %}{% endif %}{% endif %}{% if request.user.is_superuser and obj.status != 'sending' %}<p><label><input type="checkbox" name="confirm" value="yes"> Confirm permanent deletion</label> <button name="action" value="delete">Delete</button></p>{% endif %}</form>{% endif %}
+<details><summary>Staff directory</summary>{% for w in workers %}<p>{{ w.first_name }} {{ w.last_name }} — {{ w.department }} — {{ w.email }}</p>{% endfor %}</details>
+{% if executive %}<details><summary>Administrative audit history (latest 100)</summary>{% for log in logs %}<p>{{ log.action_time }} — {{ log.user }} — {{ log.object_repr }} — {{ log.change_message }}</p>{% endfor %}</details>{% endif %}
+{% endblock %}

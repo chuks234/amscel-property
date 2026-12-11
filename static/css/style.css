@@ -1274,3 +1274,127 @@ main .errorlist { color: #B91C1C; }
     .site-header .navbar .review-links { grid-column: 1 / -1; grid-row: 3; }
     .site-header .navbar nav { gap: 4px 10px; }
 }
+
+.amscel-nav-controls{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px}.amscel-public-menu{grid-column:1;justify-self:start;position:relative}.amscel-search{grid-column:2;position:relative}.amscel-nav-controls summary{cursor:pointer;background:#D4AF37;color:#10233F;padding:6px 12px;border-radius:5px;font-weight:bold;list-style:none}.site-header .navbar .amscel-public-menu nav{position:absolute;top:100%;left:0;width:180px;background:#10233F;padding:12px;display:grid;z-index:1000;box-shadow:0 4px 12px #0004}.amscel-public-menu:not([open]) nav{display:none!important}.amscel-search form{position:absolute;top:100%;left:50%;transform:translateX(-50%);width:min(280px,80vw);padding:12px;background:#fff;color:#10233F;z-index:1001;box-shadow:0 4px 12px #0004}.amscel-search input{width:100%;box-sizing:border-box}.amscel-search:not([open]) form{display:none}.amscel-search button{margin-top:6px}
+
+/* Phase 29.1: reference header layout */
+.site-header .navbar.amscel-header29 {display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto auto auto;gap:8px 4px;padding:12px 0;position:relative;overflow:visible;}
+.site-header .amscel-header29 .brand {grid-column:1;grid-row:1;justify-self:start;align-self:center;z-index:2;}
+.site-header .amscel-header29 .nav-area,.site-header .amscel-header29 .amscel-nav-controls {display:contents;}
+.site-header .amscel-header29 .amscel-search {grid-column:2;grid-row:1;justify-self:center;align-self:center;}
+.site-header .amscel-header29 .amscel-public-menu {grid-column:3;grid-row:1;justify-self:end;align-self:center;}
+.site-header .amscel-header29 summary {display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;list-style:none;cursor:pointer;}
+.site-header .amscel-header29 summary::-webkit-details-marker {display:none;}
+.site-header .amscel-header29 .amscel-search summary {background:#f5f5f5;color:#555;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:500;}
+.site-header .amscel-header29 .amscel-public-menu summary {background:transparent;color:white;padding:8px;}
+.site-header .amscel-header29 .amscel-public-menu nav {left:auto;right:0;top:calc(100% + 6px);width:min(240px,85vw);background:white;color:black;padding:0;gap:0;display:block;border:1px solid #ddd;border-radius:6px;overflow:hidden;z-index:1002;}
+.site-header .amscel-header29 .amscel-public-menu nav a {display:block;color:#000;background:white;padding:12px 16px;text-align:left;font-weight:500;white-space:normal;}
+.site-header .amscel-header29 .amscel-public-menu nav a+a {border-top:1px solid #ddd;}
+.site-header .amscel-header29 .amscel-public-menu nav a:hover,.site-header .amscel-header29 .amscel-public-menu nav a:focus-visible {background:#f1f3f5;opacity:1;}
+.site-header .amscel-header29 .review-links {grid-column:1/-1;grid-row:2;position:static;display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:0;}
+.site-header .amscel-header29 .review-links a {position:static;background:transparent;color:white;border:1px solid #D4AF37;border-radius:6px;padding:9px 10px;font-size:12px;font-weight:500;animation:none;align-self:center;margin:0;}
+.site-header .amscel-header29 .review-links a:hover {background:#243E60;color:white;}
+.site-header .amscel-header29 .header-moving-text {grid-column:1/-1;grid-row:3;width:100%;margin:0;}
+@media(max-width:480px){.site-header .amscel-header29 .review-links {gap:5px;}.site-header .amscel-header29 .review-links a {padding:7px 6px;font-size:11px;}}
+
+
+/* Phase 29.2: compact header and selective review animation */
+.site-header .navbar.amscel-header29 {
+    padding: 3px 0;
+    gap: 2px 4px;
+    min-height: 0;
+}
+.site-header .navbar.amscel-header29 .brand img {
+    max-height: 46px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+}
+.site-header .navbar.amscel-header29 summary {
+    box-sizing: border-box;
+    min-height: 32px;
+    line-height: 1.2;
+}
+.site-header .navbar.amscel-header29 .amscel-search summary { padding: 5px 12px; }
+.site-header .navbar.amscel-header29 .amscel-public-menu summary { padding: 5px 8px; }
+.site-header .navbar.amscel-header29 .review-links { gap: 5px; }
+.site-header .navbar.amscel-header29 .review-links a {
+    padding: 4px 9px;
+    line-height: 1.3;
+    animation: none;
+}
+.site-header .navbar.amscel-header29 .review-links a:not(.admin-link) {
+    animation: amscelReviewPulse 1.6s ease-in-out infinite;
+}
+@keyframes amscelReviewPulse {
+    0%, 100% { background-color: transparent; border-color: #D4AF37; }
+    50% { background-color: #344762; border-color: #fff0ad; }
+}
+.site-header .navbar.amscel-header29 .review-links a:hover,
+.site-header .navbar.amscel-header29 .review-links a:focus-visible { animation: none; }
+.site-header .navbar.amscel-header29 .header-moving-text {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.15;
+}
+.site-header .navbar.amscel-header29 .header-moving-text span { animation: none; }
+@media (max-width: 480px) {
+    .site-header .navbar.amscel-header29 .brand img { max-height: 38px; }
+    .site-header .navbar.amscel-header29 .review-links a { padding: 4px 6px; font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-header .navbar.amscel-header29 .review-links a:not(.admin-link) { animation: none; }
+}
+
+
+/* Phase 29.3: gold logo and compact alignment */
+.site-header .navbar.amscel-header29 {
+    grid-template-columns: minmax(100px,1fr) minmax(0,2fr) minmax(100px,1fr);
+    grid-template-rows: auto auto;
+    gap: 2px 8px; padding: 4px 0;
+}
+.site-header .navbar.amscel-header29 .brand {
+    grid-column: 1; grid-row: 1 / 3; align-self: center;
+    min-width: 0;
+}
+.site-header .navbar.amscel-header29 .brand img {
+    display: block; width: 96px; height: auto; max-height: 70px;
+    max-width: 100%; object-fit: contain;
+}
+.site-header .navbar.amscel-header29 .amscel-public-menu {
+    grid-column: 3; grid-row: 1; justify-self: end;
+}
+.site-header .navbar.amscel-header29 .amscel-search {
+    grid-column: 3; grid-row: 2; justify-self: end; margin-right: 12px;
+}
+.site-header .navbar.amscel-header29 .amscel-search summary {
+    min-height: 28px; padding: 4px 10px; font-size: 12px;
+}
+.site-header .navbar.amscel-header29 .amscel-search form {
+    left: auto; right: 0; transform: none; top: calc(100% + 4px);
+    box-sizing: border-box; width: min(280px, 80vw);
+}
+.site-header .navbar.amscel-header29 .header-moving-text {
+    grid-column: 2; grid-row: 1; align-self: end; min-width: 0;
+    overflow: hidden; white-space: nowrap; margin: 0; font-size: 12px;
+}
+.site-header .navbar.amscel-header29 .header-moving-text span {
+    color: #D4AF37; animation: headerTextMove 12s linear infinite;
+}
+.site-header .navbar.amscel-header29 .review-links {
+    grid-column: 2; grid-row: 2; align-self: start; min-width: 0;
+}
+@media (max-width: 700px) {
+    .site-header .navbar.amscel-header29 {
+        grid-template-columns: minmax(0,1fr) auto;
+        grid-template-rows: auto auto auto auto; gap: 2px 6px;
+    }
+    .site-header .navbar.amscel-header29 .brand img { width: 85px; max-height: 62px; }
+    .site-header .navbar.amscel-header29 .amscel-public-menu,
+    .site-header .navbar.amscel-header29 .amscel-search { grid-column: 2; }
+    .site-header .navbar.amscel-header29 .header-moving-text { grid-column: 1 / -1; grid-row: 3; }
+    .site-header .navbar.amscel-header29 .review-links { grid-column: 1 / -1; grid-row: 4; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .site-header .navbar.amscel-header29 .header-moving-text span { animation: none; white-space: normal; }
+}
