@@ -87,3 +87,6 @@ urlpatterns += [
 urlpatterns += [path('staff/letterheads/',document_views.documents,{'kind':'letter'},name='letterheads'),path('staff/offers/',document_views.documents,{'kind':'offer'},name='offers')]
 
 urlpatterns += [path('staff/expenses/archive/',expense_views.archive_audit,name='expense_archive')]
+
+from . import administration_views
+urlpatterns += [path('staff/administration/',administration_views.dashboard,name='administration'),path('staff/administration/<str:kind>/',administration_views.dashboard,name='administration_kind'),path('staff/administration/<str:kind>/<int:pk>/',administration_views.dashboard,name='administration_detail')]

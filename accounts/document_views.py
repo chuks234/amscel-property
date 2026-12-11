@@ -77,18 +77,22 @@ def defaults():
     obj=DocumentSettings.objects.filter(pk=1).first()
     return {**BRAND,**{k:v for k,v in (obj.data if obj else {}).items() if v or k not in ('company','address','contact')}}
 
-def allowed(u): return executive(u) or role(u,'HR Officer') or role(u,'Accountant')
+def allowed(u): return executive(u) or role(u,'HR Officer') or role(u,'Accountant') or role(u,'Admin Officer')
 def offers(u): return executive(u) or role(u,'HR Officer')
 def scope(u):
     qs=OfficeDocument.objects.filter(Q(employee__isnull=True)|Q(employee__is_active=True))
     if executive(u): return qs
     return qs.filter(Q(kind='letter',owner=u)|Q(kind='offer',employee__is_active=True)) if offers(u) else qs.filter(kind='letter',owner=u)
 def can_delete_document(u, doc):
+    if doc.kind=='letter':
+        if executive(u): return True
+        if role(u,'Admin Officer'):
+            return doc.owner_id==u.pk and doc.status=='draft' and not any(e.get('action') in ('submitted','approved','email submitted') for e in doc.history)
     return u.is_superuser or (doc.status in ('draft','returned') and (executive(u) or doc.owner_id == u.pk))
 
 def event(doc,u,action,reason=''):
     doc.history=[*doc.history,{'actor':u.get_username(),'action':action,'time':timezone.now().isoformat(),'reason':reason}]
-def page(r,**ctx): return render(r,'accounts/documents.html',{**admin.site.each_context(r),'title':'Company documents','executive':executive(r.user),'offers':offers(r.user),'has_signature':ExecutiveSignature.objects.filter(user=r.user).exists() if executive(r.user) else False,**ctx})
+def page(r,**ctx): return render(r,'accounts/documents.html',{**admin.site.each_context(r),'title':'Company documents','executive':executive(r.user),'offers':offers(r.user),'admin_officer':role(r.user,'Admin Officer'),'has_signature':ExecutiveSignature.objects.filter(user=r.user).exists() if executive(r.user) else False,**ctx})
 def logo(): return str(settings.BASE_DIR/'static/images/amscel-logo-transparent.png')
 def content(d):
     lines=[]
@@ -182,7 +186,7 @@ def documents(r,pk=None,kind=None):
             form=LetterForm(r.POST,offer=doc.kind=='offer')
             if not form.is_valid(): return page(r,doc=doc,can_delete=can_delete_document(r.user,doc),form=form)
             doc.data={k:str(v) if v is not None and not isinstance(v,(str,bool)) else v for k,v in form.cleaned_data.items()}; event(doc,r.user,'edited')
-        elif action=='submit' and doc.kind=='offer' and doc.status in ('draft','returned'):
+        elif action=='submit' and (doc.kind=='offer' or (doc.kind=='letter' and role(r.user,'Admin Officer'))) and doc.status in ('draft','returned'):
             if not LetterForm(doc.data,offer=doc.kind=='offer').is_valid() or (doc.kind=='letter' and not doc.data.get('body','').strip()):
                 messages.error(r,'Complete and save the document first.'); return redirect('accounts:document_detail',pk=pk)
             doc.status='pending'; event(doc,r.user,'submitted')
@@ -208,7 +212,7 @@ def documents(r,pk=None,kind=None):
             doc.data={k:str(v) if v is not None and not isinstance(v,(str,bool)) else v for k,v in form.cleaned_data.items()}
             doc.pdf=pdf_bytes(doc,bytes(sig.image),name,designation,timezone.localdate().strftime('%d %B %Y')); doc.status='approved'; event(doc,r.user,'approved',reason)
         elif action=='return' and executive(r.user) and doc.status=='pending': doc.status='returned'; event(doc,r.user,'returned',r.POST.get('reason','')[:500])
-        elif action=='send' and ((doc.kind=='letter' and doc.status in ('draft','returned','pending','approved','sent')) or (doc.kind=='offer' and doc.status in ('approved','sent') and doc.pdf)) and doc.data.get('email'):
+        elif action=='send' and (not role(r.user,'Admin Officer') or (doc.status in ('approved','sent') and doc.pdf)) and ((doc.kind=='letter' and doc.status in ('draft','returned','pending','approved','sent')) or (doc.kind=='offer' and doc.status in ('approved','sent') and doc.pdf)) and doc.data.get('email'):
             mail=EmailMessage('Offer of employment – AMSCEL' if doc.kind=='offer' else 'Official correspondence – AMSCEL', 'Please find the document attached.',settings.DEFAULT_FROM_EMAIL,[doc.data['email']]); mail.attach('AMSCEL-'+doc.kind+'.pdf',bytes(doc.pdf) if doc.pdf else pdf_bytes(doc),'application/pdf')
             try:
                 if mail.send()!=1: raise RuntimeError('Email not accepted')

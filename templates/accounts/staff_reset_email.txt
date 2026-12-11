@@ -1,4 +1,4 @@
-AMSCEL PROPERTY LIMITED
+AMSCEL PROPERTIES LIMITED
 A password reset was requested for your staff account.
 Open this link to choose a new password:
 {{ protocol }}://{{ domain }}{% url 'accounts:staff_reset_confirm' uidb64=uid token=token %}

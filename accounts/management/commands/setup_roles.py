@@ -86,6 +86,8 @@ class Command(BaseCommand):
         roles["General Manager"]["auth.user"] = ["view", "add", "change"]
         for name in ("HR Officer", "General Manager", "Accountant"):
             roles[name]["accounts.officedocument"] = ["view"]
+        roles["Admin Officer"] = {"accounts.officedocument": ["view"], "accounts.administrativerecord": ["view"]}
+        roles["General Manager"]["accounts.administrativerecord"] = ["view"]
         for role_name, models in roles.items():
 
             group, created = Group.objects.get_or_create(

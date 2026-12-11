@@ -88,17 +88,17 @@
 <div class="container">
 
 
-<div class="navbar">
+<div class="navbar amscel-header29">
 
     <a href="/" class="brand">
-        <img src="{% static 'images/amscel-logo-transparent.png' %}"
+        <img src="{% static 'images/amscel-header-gold.png' %}"
              alt="AMSCEL PROPERTIES LIMITED"
              style="background: transparent; border: none; box-shadow: none;">
     </a>
 
     <div class="nav-area">
 
-        <nav>
+        <div class="amscel-nav-controls"><details class="amscel-public-menu"><summary aria-label="Navigation menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg></summary><nav>
             <a href="/">Home</a>
             <a href="/land/">Land</a>
             <a href="/houses/">Apartments</a>
@@ -107,7 +107,7 @@
             <a href="/about/">About Us</a>
             <a href="/offices/">Offices</a>
             <a href="/contact/">Contact Us</a>
-        </nav>
+        </nav></details><details class="amscel-search"><summary><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg> Search</summary><form action="{% url 'site_search' %}" method="get"><label for="header-search">Search website</label><input id="header-search" name="q" maxlength="120" required placeholder="Search AMSCEL..."><button type="submit">Search</button></form></details></div>
 
         <div class="header-moving-text">
             <span>We are committed to delivering quality services</span>
@@ -115,10 +115,6 @@
 
     </div>
 
-
-    <a href="/admin/" class="admin-link">
-        Staff/Admin
-    </a>
 
     <div class="review-links">
 
@@ -130,6 +126,9 @@
             Rate AMSCEL
         </a>
 
+        <a href="/admin/" class="admin-link">
+        Staff/Admin
+    </a>
     </div>
 
 </div>
@@ -137,6 +136,9 @@
 
 </div>
 
+<script>
+(function(){const header=document.querySelector('.amscel-header29');const panels=header.querySelectorAll('.amscel-nav-controls details');panels.forEach(panel=>panel.addEventListener('toggle',()=>{if(panel.open){panels.forEach(other=>{if(other!==panel)other.open=false;});if(panel.classList.contains('amscel-search'))panel.querySelector('input').focus({preventScroll:true});}}));document.addEventListener('click',e=>{panels.forEach(p=>{if(!p.contains(e.target))p.open=false;});});document.addEventListener('keydown',e=>{if(e.key==='Escape')panels.forEach(p=>{if(p.open){p.open=false;p.querySelector('summary').focus({preventScroll:true});}});});})();
+</script>
 </header>
 
 <main>

@@ -471,3 +471,5 @@ from .expense_models import OfficeExpense, ChatFAQ
 from .document_models import OfficeDocument, DocumentSettings, ExecutiveSignature
 
 from .expense_models import ExpenseAuditArchive
+
+from .administration_models import AdministrativeRecord, StaffMeeting
